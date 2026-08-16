@@ -6,6 +6,7 @@ import os
 import sys
 import json
 import re
+import copy
 import shutil
 from datetime import datetime
 
@@ -13,7 +14,8 @@ from datetime import datetime
 sys.stdout.reconfigure(encoding='utf-8')
 
 from pptx import Presentation
-from pptx.util import Inches, Pt
+from pptx.util import Inches, Pt, Emu
+from pptx.enum.text import PP_ALIGN
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 
 def formatar_moeda(val):
@@ -29,9 +31,7 @@ def formatar_moeda(val):
             return val
     return "R$ 0,00"
 
-from pptx.enum.text import PP_ALIGN
-
-def set_shape_text_preserving_format(shape, new_text, force_align=None):
+def set_shape_text_preserving_format(shape, new_text, force_align=None, force_size_pt=None):
     """Substitui o texto de uma shape preservando a formatação do primeiro run e o alinhamento."""
     if not shape.has_text_frame:
         return
@@ -42,6 +42,8 @@ def set_shape_text_preserving_format(shape, new_text, force_align=None):
         r.text = str(new_text)
         if force_align is not None:
             p.alignment = force_align
+        if force_size_pt is not None:
+            r.font.size = Pt(force_size_pt)
         return
 
     first_run = None
@@ -54,7 +56,7 @@ def set_shape_text_preserving_format(shape, new_text, force_align=None):
             break
 
     font_name = first_run.font.name if first_run else "Archivo"
-    font_size = first_run.font.size if first_run else Pt(16)
+    font_size = Pt(force_size_pt) if force_size_pt else (first_run.font.size if first_run and first_run.font.size else Pt(16))
     font_bold = first_run.font.bold if first_run else None
     font_italic = first_run.font.italic if first_run else None
     font_color_rgb = None
@@ -75,7 +77,6 @@ def set_shape_text_preserving_format(shape, new_text, force_align=None):
     if font_color_rgb:
         r.font.color.rgb = font_color_rgb
     
-    # Restaurar ou aplicar alinhamento
     if force_align is not None:
         p.alignment = force_align
     elif original_align is not None:
@@ -89,9 +90,25 @@ def hide_shape(shape):
     except:
         pass
 
+def fix_slide_6_timeline(slide):
+    """Corrige largura dos textboxes de etapas no Slide 6 para evitar encavalamento de letras."""
+    stage_boxes = ["TextBox 37", "TextBox 38", "TextBox 39", "TextBox 40", "TextBox 41", "TextBox 42", "TextBox 43", "TextBox 44"]
+    for shape in slide.shapes:
+        if shape.name in stage_boxes and shape.has_text_frame:
+            tf = shape.text_frame
+            tf.word_wrap = True
+            tf.margin_left = Emu(0)
+            tf.margin_right = Emu(0)
+            tf.margin_top = Emu(0)
+            tf.margin_bottom = Emu(0)
+            shape.width = int(shape.width * 1.35)
+            for p in tf.paragraphs:
+                for r in p.runs:
+                    if r.font.size and r.font.size > Pt(12):
+                        r.font.size = Pt(11.5)
+
 def process_investment_slide(slide, ambientes_slice, total_orcamento):
     """Manipula com precisão cirúrgica os 5 slots de investimento de um slide."""
-    # Definição dos 5 slots com todos os seus elementos visuais agrupados
     slot_definitions = [
         {
             "name_key": "TextBox 20",
@@ -130,11 +147,9 @@ def process_investment_slide(slide, ambientes_slice, total_orcamento):
     for slot_idx, slot in enumerate(slot_definitions):
         if slot_idx < len(ambientes_slice):
             amb = ambientes_slice[slot_idx]
-            # Preencher Nome
             if slot["name_key"] in shapes_map:
                 set_shape_text_preserving_format(shapes_map[slot["name_key"]], amb.get("nome", ""))
             
-            # Preencher Descrição (ou limpar se não houver)
             if slot["desc_key"] in shapes_map:
                 desc = amb.get("descricao", "")
                 if desc:
@@ -142,31 +157,37 @@ def process_investment_slide(slide, ambientes_slice, total_orcamento):
                 else:
                     set_shape_text_preserving_format(shapes_map[slot["desc_key"]], "Soluções planejadas sob medida para o ambiente.")
             
-            # Preencher Valor
             if slot["val_key"] in shapes_map:
                 set_shape_text_preserving_format(shapes_map[slot["val_key"]], formatar_moeda(amb.get("total", 0)))
         else:
-            # Slot NÃO utilizado: ocultar todas as formas dele para não deixar caixas órfãs
             for shape_name in slot["all_shape_names"]:
                 if shape_name in shapes_map:
                     hide_shape(shapes_map[shape_name])
 
-    # Preencher Total Geral
+    # Preencher Total Geral com fonte perfeitamente encaixada (22pt) e alinhada com o rótulo
     if "TextBox 77" in shapes_map:
-        set_shape_text_preserving_format(shapes_map["TextBox 77"], formatar_moeda(total_orcamento))
+        tb77 = shapes_map["TextBox 77"]
+        tb77.top = int(24.1 * 360000)
+        tb77.height = int(1.5 * 360000)
+        tb77.text_frame.margin_top = Emu(0)
+        tb77.text_frame.margin_bottom = Emu(0)
+        tb77.text_frame.margin_right = Emu(0)
+        set_shape_text_preserving_format(tb77, formatar_moeda(total_orcamento), force_size_pt=22, force_align=PP_ALIGN.RIGHT)
 
 def process_presentation(data, template_path, output_pptx_path):
     prs = Presentation(template_path)
     
     mes_ano = data.get("mes_ano", datetime.now().strftime("%B / %Y")).upper()
-    cidade = "GOIÂNIA"
-    uf = "GO"
     prazo = data.get("prazo", "65")
     descricao = data.get("descricao", "")
     ambientes = data.get("ambientes", [])
     total_orcamento = data.get("total", 0)
     if not total_orcamento and ambientes:
         total_orcamento = sum(float(a.get("total", 0) or 0) for a in ambientes)
+
+    parcelas = data.get("parcelas", 6)
+    valor_parcela = total_orcamento / parcelas if parcelas else total_orcamento
+    texto_parcelamento = f"Parcelamento: até {parcelas}x de {formatar_moeda(valor_parcela)}"
 
     # 1. SLIDE 01: CAPA
     if len(prs.slides) >= 1:
@@ -198,46 +219,81 @@ def process_presentation(data, template_path, output_pptx_path):
             if shape.name == "TextBox 6":
                 set_shape_text_preserving_format(shape, descricao)
 
-    # 4. SLIDE 09: CRONOGRAMA
+    # 4. SLIDE 06: ETAPAS DA EXECUÇÃO (Correção de letras encavaladas)
+    if len(prs.slides) >= 6:
+        fix_slide_6_timeline(prs.slides[5])
+
+    # 5. SLIDE 09: CRONOGRAMA
     if len(prs.slides) >= 9:
         s9 = prs.slides[8]
         for shape in s9.shapes:
             if shape.name == "TextBox 89":
                 set_shape_text_preserving_format(shape, f"até {prazo} dias úteis")
 
-    # 5. SLIDE 11: INVESTIMENTO 1 (Primeiros 5 ambientes)
+    # 6. SLIDE 11: INVESTIMENTO 1 (Primeiros 5 ambientes)
     if len(prs.slides) >= 11:
         s11 = prs.slides[10]
         process_investment_slide(s11, ambientes[:5], total_orcamento)
 
-    # 6. SLIDE 12: LINHA PREMIUM (PARCELAMENTO)
+    # 7. SLIDE 12: LINHA PREMIUM (PARCELAMENTO EM 1 LINHA DENTRO DA CAIXA)
     if len(prs.slides) >= 12:
         s12 = prs.slides[11]
-        for shape in s12.shapes:
-            if shape.name == "TextBox 64":
-                parcelas = data.get("parcelas", 6)
-                valor_parcela = total_orcamento / parcelas if parcelas else total_orcamento
-                set_shape_text_preserving_format(shape, f"Parcelamento: até {parcelas}x de {formatar_moeda(valor_parcela)}")
+        shapes_map12 = {shape.name: shape for shape in s12.shapes}
+        if "TextBox 64" in shapes_map12:
+            tb64 = shapes_map12["TextBox 64"]
+            tb64.width = int(21.5 * 360000)
+            tb64.left = int(18.5 * 360000)
+            tb64.top = int(24.6 * 360000)
+            tb64.text_frame.word_wrap = False
+            tb64.text_frame.margin_left = Emu(0)
+            tb64.text_frame.margin_right = Emu(0)
+            set_shape_text_preserving_format(tb64, texto_parcelamento, force_size_pt=19, force_align=PP_ALIGN.LEFT)
 
-    # 7. SLIDE 13: INVESTIMENTO 2 (Ambientes 6 a 10, se existirem)
+    # 8. SLIDE 13: INVESTIMENTO 2 (Ambientes 6 a 10 ou mesmos se <= 5)
     if len(prs.slides) >= 13:
         s13 = prs.slides[12]
         if len(ambientes) > 5:
             process_investment_slide(s13, ambientes[5:10], total_orcamento)
         else:
-            # Se não houver mais de 5 ambientes, preenchemos com os mesmos ou ocultamos slots excedentes
             process_investment_slide(s13, ambientes[:5], total_orcamento)
 
-    # 8. SLIDE 14: LINHA MASTER (PARCELAMENTO)
+    # 9. SLIDE 14: LINHA MASTER (CAIXA IDÊNTICA A LINHA PREMIUM E PARCELAMENTO EM 1 LINHA)
     if len(prs.slides) >= 14:
         s14 = prs.slides[13]
-        for shape in s14.shapes:
-            if shape.name == "TextBox 87":
-                parcelas = data.get("parcelas", 6)
-                valor_parcela = total_orcamento / parcelas if parcelas else total_orcamento
-                set_shape_text_preserving_format(shape, f"até {parcelas}x de {formatar_moeda(valor_parcela)}")
+        shapes_map14 = {shape.name: shape for shape in s14.shapes}
+        
+        if "TextBox 86" in shapes_map14:
+            hide_shape(shapes_map14["TextBox 86"])
+        if "TextBox 87" in shapes_map14:
+            hide_shape(shapes_map14["TextBox 87"])
+            
+        from pptx.enum.shapes import MSO_SHAPE
+        from pptx.dml.color import RGBColor
+        
+        # Criar card perfeito idêntico ao Slide 12
+        box = s14.shapes.add_shape(
+            MSO_SHAPE.RECTANGLE,
+            int(21.77 * 360000), int(24.0 * 360000),
+            int(27.05 * 360000), int(3.4 * 360000)
+        )
+        box.fill.background()
+        box.line.color.rgb = RGBColor(159, 122, 85) # #9F7A55
+        box.line.width = Pt(1.2)
+        
+        tb = box.text_frame
+        tb.word_wrap = False
+        tb.margin_left = Emu(0)
+        tb.margin_right = Emu(0)
+        p = tb.paragraphs[0]
+        p.alignment = PP_ALIGN.CENTER
+        r = p.add_run()
+        r.text = texto_parcelamento
+        r.font.name = "Archivo"
+        r.font.size = Pt(19)
+        r.font.bold = True
+        r.font.color.rgb = RGBColor(159, 122, 85)
 
-    # 9. SLIDE 15: FORMA DE PAGAMENTO
+    # 10. SLIDE 15: FORMA DE PAGAMENTO
     if len(prs.slides) >= 15:
         s15 = prs.slides[14]
         pagamentos = data.get("pagamento_etapas", [
@@ -254,7 +310,7 @@ def process_presentation(data, template_path, output_pptx_path):
             if k in shapes_map15:
                 set_shape_text_preserving_format(shapes_map15[k], text_val)
 
-    # 10. SLIDE 17: AGRADECIMENTO FINAL (SEDE GOIÂNIA - GO FIXA)
+    # 11. SLIDE 17: AGRADECIMENTO FINAL (SEDE GOIÂNIA - GO FIXA)
     if len(prs.slides) >= 17:
         s17 = prs.slides[16]
         shapes_map17 = {shape.name: shape for shape in s17.shapes}
@@ -277,10 +333,8 @@ def export_com(pptx_abs_path, format_type, output_dest):
     
     try:
         if format_type == "pdf":
-            # 32 = ppSaveAsPDF
             pres.SaveAs(output_dest, 32)
         elif format_type == "png":
-            # 17 = ppSaveAsPNG
             os.makedirs(output_dest, exist_ok=True)
             pres.SaveAs(output_dest, 17)
     finally:

@@ -52,9 +52,9 @@ export default function ApresentacaoContent() {
   useEffect(() => {
     if (storeAmbientes && storeAmbientes.length > 0) {
       setAmbientes(
-        storeAmbientes.map((a) => ({
-          id: a.id,
-          nome: a.nome,
+        storeAmbientes.map((a, idx) => ({
+          id: a.id ? `${a.id}_${idx}` : `amb_${idx}_${Date.now()}`,
+          nome: a.nome || `Ambiente ${idx + 1}`,
           total: a.total || 0,
         }))
       );
@@ -302,7 +302,7 @@ export default function ApresentacaoContent() {
             <div className="card-body">
               <div className="ambientes-list">
                 {ambientes.map((amb, idx) => (
-                  <div key={amb.id} className="ambiente-item-row">
+                  <div key={`amb-row-${amb.id}-${idx}`} className="ambiente-item-row">
                     <span className="amb-idx">{idx + 1}</span>
                     <input
                       type="text"
@@ -361,7 +361,7 @@ export default function ApresentacaoContent() {
             <div className="card-body">
               <div className="pagamentos-grid">
                 {pagamentos.map((pag, idx) => (
-                  <div key={idx} className="pag-item-row">
+                  <div key={`pag-item-${idx}`} className="pag-item-row">
                     <span className="pag-step">{idx + 1}</span>
                     <input
                       type="text"

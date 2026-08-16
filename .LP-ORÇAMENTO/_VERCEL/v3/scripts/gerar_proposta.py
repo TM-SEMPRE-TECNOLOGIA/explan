@@ -7,7 +7,6 @@ import sys
 import json
 import re
 import shutil
-import tempfile
 from datetime import datetime
 
 # Windows encoding fix
@@ -41,7 +40,6 @@ def set_shape_text_preserving_format(shape, new_text):
         r.text = str(new_text)
         return
 
-    # Pegar estilo do primeiro run disponível
     first_run = None
     for p in tf.paragraphs:
         for r in p.runs:
@@ -61,7 +59,6 @@ def set_shape_text_preserving_format(shape, new_text):
     except:
         pass
 
-    # Limpar texto e adicionar o novo
     tf.text = ""
     p = tf.paragraphs[0]
     r = p.add_run()
@@ -73,13 +70,86 @@ def set_shape_text_preserving_format(shape, new_text):
     if font_color_rgb:
         r.font.color.rgb = font_color_rgb
 
+def hide_shape(shape):
+    """Oculta uma forma movendo-a para fora da área visível do slide."""
+    try:
+        shape.left = -9999999
+        shape.top = -9999999
+    except:
+        pass
+
+def process_investment_slide(slide, ambientes_slice, total_orcamento):
+    """Manipula com precisão cirúrgica os 5 slots de investimento de um slide."""
+    # Definição dos 5 slots com todos os seus elementos visuais agrupados
+    slot_definitions = [
+        {
+            "name_key": "TextBox 20",
+            "desc_key": "TextBox 21",
+            "val_key": "TextBox 24",
+            "all_shape_names": ["Group 14", "Group 16", "Group 18", "TextBox 20", "TextBox 21", "Group 22", "TextBox 24"]
+        },
+        {
+            "name_key": "TextBox 31",
+            "desc_key": "TextBox 32",
+            "val_key": "TextBox 35",
+            "all_shape_names": ["Group 25", "Group 27", "Group 29", "TextBox 31", "TextBox 32", "Group 33", "TextBox 35"]
+        },
+        {
+            "name_key": "TextBox 78",
+            "desc_key": "TextBox 42",
+            "val_key": "TextBox 45",
+            "all_shape_names": ["Group 36", "Group 38", "Group 40", "TextBox 78", "TextBox 42", "Group 43", "TextBox 45"]
+        },
+        {
+            "name_key": "TextBox 52",
+            "desc_key": "TextBox 53",
+            "val_key": "TextBox 56",
+            "all_shape_names": ["Group 46", "Group 48", "Group 50", "TextBox 52", "TextBox 53", "Group 54", "TextBox 56"]
+        },
+        {
+            "name_key": "TextBox 63",
+            "desc_key": "TextBox 64",
+            "val_key": "TextBox 67",
+            "all_shape_names": ["Group 57", "Group 59", "Group 61", "TextBox 63", "TextBox 64", "Group 65", "TextBox 67"]
+        }
+    ]
+
+    shapes_map = {shape.name: shape for shape in slide.shapes}
+
+    for slot_idx, slot in enumerate(slot_definitions):
+        if slot_idx < len(ambientes_slice):
+            amb = ambientes_slice[slot_idx]
+            # Preencher Nome
+            if slot["name_key"] in shapes_map:
+                set_shape_text_preserving_format(shapes_map[slot["name_key"]], amb.get("nome", ""))
+            
+            # Preencher Descrição (ou limpar se não houver)
+            if slot["desc_key"] in shapes_map:
+                desc = amb.get("descricao", "")
+                if desc:
+                    set_shape_text_preserving_format(shapes_map[slot["desc_key"]], desc)
+                else:
+                    set_shape_text_preserving_format(shapes_map[slot["desc_key"]], "Soluções planejadas sob medida para o ambiente.")
+            
+            # Preencher Valor
+            if slot["val_key"] in shapes_map:
+                set_shape_text_preserving_format(shapes_map[slot["val_key"]], formatar_moeda(amb.get("total", 0)))
+        else:
+            # Slot NÃO utilizado: ocultar todas as formas dele para não deixar caixas órfãs
+            for shape_name in slot["all_shape_names"]:
+                if shape_name in shapes_map:
+                    hide_shape(shapes_map[shape_name])
+
+    # Preencher Total Geral
+    if "TextBox 77" in shapes_map:
+        set_shape_text_preserving_format(shapes_map["TextBox 77"], formatar_moeda(total_orcamento))
+
 def process_presentation(data, template_path, output_pptx_path):
     prs = Presentation(template_path)
     
-    data_proposta = data.get("data", datetime.now().strftime("%B / %Y")).upper()
     mes_ano = data.get("mes_ano", datetime.now().strftime("%B / %Y")).upper()
-    cidade = data.get("cidade", "GOIÂNIA")
-    uf = data.get("uf", "GO")
+    cidade = "GOIÂNIA"
+    uf = "GO"
     prazo = data.get("prazo", "65")
     descricao = data.get("descricao", "")
     ambientes = data.get("ambientes", [])
@@ -119,36 +189,10 @@ def process_presentation(data, template_path, output_pptx_path):
             if shape.name == "TextBox 89":
                 set_shape_text_preserving_format(shape, f"até {prazo} dias úteis")
 
-    # 5. SLIDE 11: INVESTIMENTO 1
+    # 5. SLIDE 11: INVESTIMENTO 1 (Primeiros 5 ambientes)
     if len(prs.slides) >= 11:
         s11 = prs.slides[10]
-        amb_slots = [
-            ("TextBox 20", "TextBox 24"), # Amb 1
-            ("TextBox 31", "TextBox 35"), # Amb 2
-            ("TextBox 78", "TextBox 45"), # Amb 3
-            ("TextBox 52", "TextBox 56"), # Amb 4
-            ("TextBox 63", "TextBox 67"), # Amb 5
-        ]
-        
-        # Mapear shapes por nome
-        shapes_map = {shape.name: shape for shape in s11.shapes}
-        
-        for i, (name_key, val_key) in enumerate(amb_slots):
-            if i < len(ambientes):
-                amb = ambientes[i]
-                if name_key in shapes_map:
-                    set_shape_text_preserving_format(shapes_map[name_key], amb.get("nome", ""))
-                if val_key in shapes_map:
-                    set_shape_text_preserving_format(shapes_map[val_key], formatar_moeda(amb.get("total", 0)))
-            else:
-                # Se não houver ambiente para esse slot, limpar
-                if name_key in shapes_map:
-                    set_shape_text_preserving_format(shapes_map[name_key], "")
-                if val_key in shapes_map:
-                    set_shape_text_preserving_format(shapes_map[val_key], "")
-
-        if "TextBox 77" in shapes_map:
-            set_shape_text_preserving_format(shapes_map["TextBox 77"], formatar_moeda(total_orcamento))
+        process_investment_slide(s11, ambientes[:5], total_orcamento)
 
     # 6. SLIDE 12: LINHA PREMIUM (PARCELAMENTO)
     if len(prs.slides) >= 12:
@@ -159,35 +203,14 @@ def process_presentation(data, template_path, output_pptx_path):
                 valor_parcela = total_orcamento / parcelas if parcelas else total_orcamento
                 set_shape_text_preserving_format(shape, f"Parcelamento: até {parcelas}x de {formatar_moeda(valor_parcela)}")
 
-    # 7. SLIDE 13: INVESTIMENTO 2 (se houver mais de 5 ambientes)
+    # 7. SLIDE 13: INVESTIMENTO 2 (Ambientes 6 a 10, se existirem)
     if len(prs.slides) >= 13:
         s13 = prs.slides[12]
-        shapes_map13 = {shape.name: shape for shape in s13.shapes}
-        amb_slots13 = [
-            ("TextBox 20", "TextBox 24"),
-            ("TextBox 31", "TextBox 35"),
-            ("TextBox 78", "TextBox 45"),
-            ("TextBox 52", "TextBox 56"),
-            ("TextBox 63", "TextBox 67"),
-        ]
-        
-        offset = 5 if len(ambientes) > 5 else 0
-        for i, (name_key, val_key) in enumerate(amb_slots13):
-            idx = i + offset
-            if idx < len(ambientes):
-                amb = ambientes[idx]
-                if name_key in shapes_map13:
-                    set_shape_text_preserving_format(shapes_map13[name_key], amb.get("nome", ""))
-                if val_key in shapes_map13:
-                    set_shape_text_preserving_format(shapes_map13[val_key], formatar_moeda(amb.get("total", 0)))
-            else:
-                if name_key in shapes_map13:
-                    set_shape_text_preserving_format(shapes_map13[name_key], "")
-                if val_key in shapes_map13:
-                    set_shape_text_preserving_format(shapes_map13[val_key], "")
-                    
-        if "TextBox 77" in shapes_map13:
-            set_shape_text_preserving_format(shapes_map13["TextBox 77"], formatar_moeda(total_orcamento))
+        if len(ambientes) > 5:
+            process_investment_slide(s13, ambientes[5:10], total_orcamento)
+        else:
+            # Se não houver mais de 5 ambientes, preenchemos com os mesmos ou ocultamos slots excedentes
+            process_investment_slide(s13, ambientes[:5], total_orcamento)
 
     # 8. SLIDE 14: LINHA MASTER (PARCELAMENTO)
     if len(prs.slides) >= 14:
@@ -215,14 +238,14 @@ def process_presentation(data, template_path, output_pptx_path):
             if k in shapes_map15:
                 set_shape_text_preserving_format(shapes_map15[k], text_val)
 
-    # 10. SLIDE 17: AGRADECIMENTO FINAL
+    # 10. SLIDE 17: AGRADECIMENTO FINAL (SEDE GOIÂNIA - GO FIXA)
     if len(prs.slides) >= 17:
         s17 = prs.slides[16]
         shapes_map17 = {shape.name: shape for shape in s17.shapes}
         if "TextBox 44" in shapes_map17:
-            set_shape_text_preserving_format(shapes_map17["TextBox 44"], f"{mes_ano.split('/')[0].strip()} | {cidade.upper()} | {uf.upper()}")
+            set_shape_text_preserving_format(shapes_map17["TextBox 44"], f"{mes_ano.split('/')[0].strip()} | GOIÂNIA | GO")
         if "TextBox 23" in shapes_map17:
-            set_shape_text_preserving_format(shapes_map17["TextBox 23"], f"{datetime.now().strftime('%d DE %B DE %Y').upper()}, {cidade.upper()} - {uf.upper()}")
+            set_shape_text_preserving_format(shapes_map17["TextBox 23"], f"{datetime.now().strftime('%d DE %B DE %Y').upper()}, GOIÂNIA - GO")
 
     prs.save(output_pptx_path)
     return output_pptx_path
@@ -234,7 +257,6 @@ def export_com(pptx_abs_path, format_type, output_dest):
     pythoncom.CoInitialize()
     
     app = win32com.client.Dispatch('PowerPoint.Application')
-    # Aberto sem janela para operação silenciosa
     pres = app.Presentations.Open(pptx_abs_path, WithWindow=False)
     
     try:
@@ -242,7 +264,7 @@ def export_com(pptx_abs_path, format_type, output_dest):
             # 32 = ppSaveAsPDF
             pres.SaveAs(output_dest, 32)
         elif format_type == "png":
-            # 17 = ppSaveAsPNG (salva pasta com Slide1.PNG, Slide2.PNG...)
+            # 17 = ppSaveAsPNG
             os.makedirs(output_dest, exist_ok=True)
             pres.SaveAs(output_dest, 17)
     finally:
@@ -252,7 +274,7 @@ def export_com(pptx_abs_path, format_type, output_dest):
 
 def main():
     if len(sys.argv) < 2:
-        print(json.dumps({"status": "error", "message": "Faltam argumentos"}))
+        print(json.dumps({"status": "error", "message": "Faltam argumentos"}, ensure_ascii=True))
         sys.exit(1)
 
     json_input = sys.argv[1]
@@ -287,7 +309,7 @@ def main():
             "file_url": f"/temp-propostas/proposta_{timestamp}.pptx",
             "file_path": output_pptx
         }
-        print(json.dumps(result, ensure_ascii=True))
+        sys.stdout.buffer.write(json.dumps(result, ensure_ascii=True).encode('ascii') + b'\n')
         return
 
     elif format_type == "pdf":
@@ -299,14 +321,13 @@ def main():
             "file_url": f"/temp-propostas/proposta_{timestamp}.pdf",
             "file_path": output_pdf
         }
-        print(json.dumps(result, ensure_ascii=True))
+        sys.stdout.buffer.write(json.dumps(result, ensure_ascii=True).encode('ascii') + b'\n')
         return
 
     elif format_type == "preview":
         preview_folder = os.path.join(temp_dir, f"preview_{timestamp}")
         export_com(output_pptx, "png", preview_folder)
         
-        # Coletar lista de imagens geradas
         files = sorted(os.listdir(preview_folder), key=lambda x: [int(c) if c.isdigit() else c for c in re.split(r'(\d+)', x)])
         slides_urls = [f"/temp-propostas/preview_{timestamp}/{f}" for f in files if f.lower().endswith(('.png', '.jpg'))]
         
@@ -317,7 +338,7 @@ def main():
             "slides": slides_urls,
             "pptx_url": f"/temp-propostas/proposta_{timestamp}.pptx"
         }
-        print(json.dumps(result, ensure_ascii=True))
+        sys.stdout.buffer.write(json.dumps(result, ensure_ascii=True).encode('ascii') + b'\n')
         return
 
 if __name__ == "__main__":

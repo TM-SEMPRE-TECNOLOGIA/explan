@@ -175,7 +175,14 @@ export default function ApresentacaoContent() {
           </Link>
           <span className="divider-vert"></span>
           <div className="toolbar-brand">
-            <span className="brand-logo">explan</span>
+            <img
+              src="/imagens-explan/Explan.png"
+              alt="Explan"
+              className="brand-logo-img"
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = "/imagens-explan/logo-branco.png";
+              }}
+            />
             <span className="brand-badge">PROPOSTA COMERCIAL</span>
           </div>
         </div>
@@ -255,28 +262,6 @@ export default function ApresentacaoContent() {
                     value={prazo}
                     onChange={(e) => setPrazo(e.target.value)}
                     placeholder="Ex: 65"
-                  />
-                </div>
-              </div>
-
-              <div className="field-row">
-                <div className="field-group">
-                  <label>Cidade</label>
-                  <input
-                    type="text"
-                    value={cidade}
-                    onChange={(e) => setCidade(e.target.value)}
-                    placeholder="Ex: GOIÂNIA"
-                  />
-                </div>
-
-                <div className="field-group">
-                  <label>UF</label>
-                  <input
-                    type="text"
-                    value={uf}
-                    onChange={(e) => setUf(e.target.value)}
-                    placeholder="Ex: GO"
                   />
                 </div>
               </div>
@@ -513,11 +498,10 @@ export default function ApresentacaoContent() {
           align-items: center;
           gap: 10px;
         }
-        .brand-logo {
-          font-weight: 800;
-          letter-spacing: 0.18em;
-          color: #ffffff;
-          font-size: 18px;
+        .brand-logo-img {
+          height: 28px;
+          object-fit: contain;
+          display: block;
         }
         .brand-badge {
           font-size: 10px;

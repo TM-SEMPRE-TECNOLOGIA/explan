@@ -29,8 +29,10 @@ def formatar_moeda(val):
             return val
     return "R$ 0,00"
 
-def set_shape_text_preserving_format(shape, new_text):
-    """Substitui o texto de uma shape preservando a formatação do primeiro run."""
+from pptx.enum.text import PP_ALIGN
+
+def set_shape_text_preserving_format(shape, new_text, force_align=None):
+    """Substitui o texto de uma shape preservando a formatação do primeiro run e o alinhamento."""
     if not shape.has_text_frame:
         return
     tf = shape.text_frame
@@ -38,9 +40,12 @@ def set_shape_text_preserving_format(shape, new_text):
         p = tf.add_paragraph()
         r = p.add_run()
         r.text = str(new_text)
+        if force_align is not None:
+            p.alignment = force_align
         return
 
     first_run = None
+    original_align = tf.paragraphs[0].alignment
     for p in tf.paragraphs:
         for r in p.runs:
             first_run = r
@@ -69,6 +74,12 @@ def set_shape_text_preserving_format(shape, new_text):
     r.font.italic = font_italic
     if font_color_rgb:
         r.font.color.rgb = font_color_rgb
+    
+    # Restaurar ou aplicar alinhamento
+    if force_align is not None:
+        p.alignment = force_align
+    elif original_align is not None:
+        p.alignment = original_align
 
 def hide_shape(shape):
     """Oculta uma forma movendo-a para fora da área visível do slide."""
@@ -160,9 +171,14 @@ def process_presentation(data, template_path, output_pptx_path):
     # 1. SLIDE 01: CAPA
     if len(prs.slides) >= 1:
         s1 = prs.slides[0]
-        for shape in s1.shapes:
-            if shape.name == "TextBox 32":
-                set_shape_text_preserving_format(shape, mes_ano)
+        shapes_map1 = {shape.name: shape for shape in s1.shapes}
+        if "TextBox 32" in shapes_map1:
+            tb32 = shapes_map1["TextBox 32"]
+            if "TextBox 31" in shapes_map1:
+                tb31 = shapes_map1["TextBox 31"]
+                tb32.left = tb31.left
+                tb32.width = tb31.width
+            set_shape_text_preserving_format(tb32, mes_ano, force_align=PP_ALIGN.CENTER)
 
     # 2. SLIDE 04: AMBIENTES CONTEMPLADOS
     if len(prs.slides) >= 4:

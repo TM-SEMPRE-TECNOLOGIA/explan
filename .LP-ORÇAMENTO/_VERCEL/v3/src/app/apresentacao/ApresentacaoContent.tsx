@@ -17,11 +17,32 @@ interface SlideImage {
 
 interface SlideData {
   id: string;
-  type: "cover" | "sumario" | "quemsomos" | "ambientes_lista" | "descricao" | "etapas" | "env" | "extra" | "blank" | "investimento" | "premium" | "master" | "pagamento" | "contato" | "agradecimento";
+  type:
+    | "cover"
+    | "sumario"
+    | "quemsomos"
+    | "ambientes_lista"
+    | "descricao"
+    | "etapas"
+    | "nossa_qualidade"
+    | "opcionais"
+    | "cronograma"
+    | "acompanhamento"
+    | "env"
+    | "extra"
+    | "blank"
+    | "investimento"
+    | "investimento_2"
+    | "premium"
+    | "master"
+    | "pagamento"
+    | "contato"
+    | "agradecimento";
   ambientIndex?: number;
   ambientName: string;
   images: SlideImage[];
   coverBg?: string;
+  svgTemplate?: string;
   customTitle?: string;
   customText?: string;
 }
@@ -95,45 +116,50 @@ function fotoApresentacaoParaAmbiente(nome: string): string {
   return "/imagens-apresenta/pdf-ambiente-variacao.png";
 }
 
+// ── BUILD INICIAL DOS 17 SLIDES MASTER ──
 function buildInitialSlides(ambientes: Ambiente[], clienteNome: string): SlideData[] {
   const slides: SlideData[] = [];
 
-  // 1. Capa
+  // 01. Capa
   slides.push({
-    id: "slide-capa",
+    id: "slide-01-capa",
     type: "cover",
-    ambientName: clienteNome || "Cliente",
+    ambientName: clienteNome || "Capa Principal",
     images: [],
+    svgTemplate: "/templates-svg/01-capa.svg",
     coverBg: "/imagens-ambientes/pdf-capa-generica.jpg",
   });
 
-  // 2. Sumário
+  // 02. Sumário
   slides.push({
-    id: "slide-sumario",
+    id: "slide-02-sumario",
     type: "sumario",
-    ambientName: "Sumário",
+    ambientName: "Sumário Executivo",
     images: [],
+    svgTemplate: "/templates-svg/02-sumario.svg",
   });
 
-  // 3. Quem Somos & Diferenciais
+  // 03. Quem Somos
   slides.push({
-    id: "slide-quemsomos",
+    id: "slide-03-quemsomos",
     type: "quemsomos",
-    ambientName: "Quem Somos",
+    ambientName: "Quem Somos & Diferenciais",
     images: [],
+    svgTemplate: "/templates-svg/03-quem-somos.svg",
   });
 
-  // 4. Ambientes Contemplados & Escopo
+  // 04. Ambientes Contemplados
   slides.push({
-    id: "slide-ambientes-lista",
+    id: "slide-04-ambientes",
     type: "ambientes_lista",
     ambientName: "Ambientes Contemplados",
     images: [],
+    svgTemplate: "/templates-svg/04-ambientes-contemplados.svg",
   });
 
-  // 5. Descrição do Projeto
+  // 05. Descrição do Projeto
   slides.push({
-    id: "slide-descricao",
+    id: "slide-05-descricao",
     type: "descricao",
     ambientName: "Descrição do Projeto",
     images: [
@@ -145,21 +171,91 @@ function buildInitialSlides(ambientes: Ambiente[], clienteNome: string): SlideDa
         h: 400,
       },
     ],
+    svgTemplate: "/templates-svg/05-descricao-projeto.svg",
   });
 
-  // 6. Etapas de Execução
+  // 06. Etapas de Execução
   slides.push({
-    id: "slide-etapas",
+    id: "slide-06-etapas",
     type: "etapas",
     ambientName: "Etapas de Execução",
     images: [],
+    svgTemplate: "/templates-svg/06-etapas-execucao.svg",
   });
 
-  // 7+. Renders e Fotos dos Ambientes
+  // 07. Nossa Qualidade
+  slides.push({
+    id: "slide-07-qualidade",
+    type: "nossa_qualidade",
+    ambientName: "Nossa Qualidade",
+    images: [
+      {
+        src: "/imagens-apresenta/pdf-cozinha.png",
+        x: 0,
+        y: 0,
+        w: 1120,
+        h: 520,
+      },
+    ],
+    svgTemplate: "/templates-svg/07-nossa-qualidade.svg",
+  });
+
+  // 08. Opcionais Essenciais
+  slides.push({
+    id: "slide-08-opcionais",
+    type: "opcionais",
+    ambientName: "Opcionais Essenciais",
+    images: [
+      {
+        src: "/imagens-apresenta/pdf-sala-estar.png",
+        x: 0,
+        y: 0,
+        w: 1120,
+        h: 520,
+      },
+    ],
+    svgTemplate: "/templates-svg/08-opcionais-essenciais.svg",
+  });
+
+  // 09. Cronograma das Etapas
+  slides.push({
+    id: "slide-09-cronograma",
+    type: "cronograma",
+    ambientName: "Cronograma das Etapas",
+    images: [
+      {
+        src: "/imagens-apresenta/pdf-dormitorio-master.png",
+        x: 0,
+        y: 0,
+        w: 1120,
+        h: 520,
+      },
+    ],
+    svgTemplate: "/templates-svg/09-cronograma-etapas.svg",
+  });
+
+  // 10. Acompanhamento da Execução
+  slides.push({
+    id: "slide-10-acompanhamento",
+    type: "acompanhamento",
+    ambientName: "Acompanhamento da Execução",
+    images: [
+      {
+        src: "/imagens-apresenta/pdf-suite-master-alt.png",
+        x: 0,
+        y: 0,
+        w: 1120,
+        h: 520,
+      },
+    ],
+    svgTemplate: "/templates-svg/10-acompanhamento-execucao.svg",
+  });
+
+  // Slides dinâmicos dedicados para cada ambiente adicional cadastrado no orçamento
   ambientes.forEach((amb, idx) => {
     const fotoSrc = fotoApresentacaoParaAmbiente(amb.nome);
     slides.push({
-      id: `slide-amb-${amb.id}`,
+      id: `slide-custom-amb-${amb.id}`,
       type: "env",
       ambientIndex: idx,
       ambientName: amb.nome || `Ambiente ${idx + 1}`,
@@ -169,56 +265,58 @@ function buildInitialSlides(ambientes: Ambiente[], clienteNome: string): SlideDa
     });
   });
 
-  // Se não houver ambientes cadastrados, adiciona pelo menos um ambiente demo
-  if (ambientes.length === 0) {
+  // 11. Investimento 1
+  slides.push({
+    id: "slide-11-investimento",
+    type: "investimento",
+    ambientName: "Investimento Comercial",
+    images: [],
+    svgTemplate: "/templates-svg/11-investimento-1.svg",
+  });
+
+  // 12. Investimento 2 (se houver muitos ambientes)
+  if (ambientes.length > 5) {
     slides.push({
-      id: "slide-amb-demo",
-      type: "env",
-      ambientIndex: 0,
-      ambientName: "Sala de Estar + Hall",
-      images: [
-        { src: "/imagens-apresenta/pdf-sala-estar.png", x: 0, y: 0, w: 1120, h: 520 },
-      ],
+      id: "slide-12-investimento-2",
+      type: "investimento_2",
+      ambientName: "Investimento (Continuação)",
+      images: [],
+      svgTemplate: "/templates-svg/12-investimento-2.svg",
     });
   }
 
-  // Investimento
+  // 13. Linha Premium
   slides.push({
-    id: "slide-investimento",
-    type: "investimento",
-    ambientName: "Investimento",
-    images: [],
-  });
-
-  // Linha Premium
-  slides.push({
-    id: "slide-premium",
+    id: "slide-13-premium",
     type: "premium",
     ambientName: "Linha Premium",
     images: [],
+    svgTemplate: "/templates-svg/13-linha-premium.svg",
   });
 
-  // Linha Master
+  // 14. Linha Master
   slides.push({
-    id: "slide-master",
+    id: "slide-14-master",
     type: "master",
     ambientName: "Linha Master",
     images: [],
+    svgTemplate: "/templates-svg/14-linha-master.svg",
   });
 
-  // Forma de Pagamento
+  // 15. Forma de Pagamento
   slides.push({
-    id: "slide-pagamento",
+    id: "slide-15-pagamento",
     type: "pagamento",
     ambientName: "Forma de Pagamento",
     images: [],
+    svgTemplate: "/templates-svg/15-forma-pagamento.svg",
   });
 
-  // Contato
+  // 16. Contato
   slides.push({
-    id: "slide-contato",
+    id: "slide-16-contato",
     type: "contato",
-    ambientName: "Contato",
+    ambientName: "Contato & Atendimento",
     images: [
       {
         src: "/imagens-ambientes/pdf-dormitorio-master.jpg",
@@ -228,11 +326,12 @@ function buildInitialSlides(ambientes: Ambiente[], clienteNome: string): SlideDa
         h: 400,
       },
     ],
+    svgTemplate: "/templates-svg/16-contato.svg",
   });
 
-  // Agradecimento Final
+  // 17. Agradecimento Final
   slides.push({
-    id: "slide-agradecimento",
+    id: "slide-17-agradecimento",
     type: "agradecimento",
     ambientName: "Agradecimento Final",
     images: [
@@ -244,6 +343,7 @@ function buildInitialSlides(ambientes: Ambiente[], clienteNome: string): SlideDa
         h: 600,
       },
     ],
+    svgTemplate: "/templates-svg/17-agradecimento-final.svg",
   });
 
   return slides;
@@ -256,2677 +356,2010 @@ export default function ApresentacaoContent() {
   const dataOrcamento = new Date().toLocaleDateString("pt-BR", {
     month: "long",
     year: "numeric",
-  }).toUpperCase();
+  });
 
-  const [slides, setSlides] = useState<SlideData[]>(() =>
-    buildInitialSlides(ambientes, cliente?.nome || "")
-  );
+  const [slides, setSlides] = useState<SlideData[]>([]);
+  const [selectedSlideId, setSelectedSlideId] = useState<string>("slide-01-capa");
+  const [viewMode, setViewMode] = useState<"vetorial" | "studio">("vetorial");
 
-  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  // Estado para Drag e Resize de Imagens
+  const dragStateRef = useRef<DragState | null>(null);
+  const resizeStateRef = useRef<ResizeState | null>(null);
 
-  // Sincronizar ambientes dinamicamente mantendo customizações
-  const prevAmbientesLen = useRef(ambientes.length);
-  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
-
+  // Inicialização dos slides
   useEffect(() => {
-    if (ambientes.length !== prevAmbientesLen.current) {
-      prevAmbientesLen.current = ambientes.length;
-      setSlides((prev) => {
-        const cover = prev.find((s) => s.type === "cover");
-        const sumario = prev.find((s) => s.type === "sumario");
-        const quemsomos = prev.find((s) => s.type === "quemsomos");
-        const ambientesLista = prev.find((s) => s.type === "ambientes_lista");
-        const descricao = prev.find((s) => s.type === "descricao");
-        const etapas = prev.find((s) => s.type === "etapas");
-        const extras = prev.filter((s) => s.type === "extra" || s.type === "blank");
-        const investimento = prev.find((s) => s.type === "investimento");
-        const premium = prev.find((s) => s.type === "premium");
-        const master = prev.find((s) => s.type === "master");
-        const pagamento = prev.find((s) => s.type === "pagamento");
-        const contato = prev.find((s) => s.type === "contato");
-        const agradecimento = prev.find((s) => s.type === "agradecimento");
+    setSlides(buildInitialSlides(ambientes, cliente.nome));
+  }, [ambientes, cliente.nome]);
 
-        const envs: SlideData[] = ambientes.map((amb, idx) => {
-          const fotoSrc = fotoApresentacaoParaAmbiente(amb.nome);
-          return {
-            id: `slide-amb-${amb.id}`,
-            type: "env" as const,
-            ambientIndex: idx,
-            ambientName: amb.nome || `Ambiente ${idx + 1}`,
-            images: [
-              { src: fotoSrc, x: 0, y: 0, w: 1120, h: 520 },
-            ],
-          };
-        });
-
-        const result: SlideData[] = [];
-        if (cover) result.push(cover);
-        if (sumario) result.push(sumario);
-        if (quemsomos) result.push(quemsomos);
-        if (ambientesLista) result.push(ambientesLista);
-        if (descricao) result.push(descricao);
-        if (etapas) result.push(etapas);
-        result.push(...envs, ...extras);
-        if (investimento) result.push(investimento);
-        if (premium) result.push(premium);
-        if (master) result.push(master);
-        if (pagamento) result.push(pagamento);
-        if (contato) result.push(contato);
-        if (agradecimento) result.push(agradecimento);
-
-        return result;
-      });
-    }
-  }, [ambientes]);
-
-  // ── DRAG / RESIZE INTERATIVIDADE ──
-  const dragRef = useRef<DragState | null>(null);
-  const resizeRef = useRef<ResizeState | null>(null);
-
-  const positionHandle = useCallback(
-    (h: HTMLDivElement, img: HTMLImageElement) => {
-      const dir = h.dataset.dir!;
-      const l = img.offsetLeft,
-        t = img.offsetTop,
-        w = img.offsetWidth,
-        hh = img.offsetHeight;
-      if (dir === "nw") { h.style.left = l - 7 + "px"; h.style.top = t - 7 + "px"; }
-      if (dir === "ne") { h.style.left = l + w - 7 + "px"; h.style.top = t - 7 + "px"; }
-      if (dir === "sw") { h.style.left = l - 7 + "px"; h.style.top = t + hh - 7 + "px"; }
-      if (dir === "se") { h.style.left = l + w - 7 + "px"; h.style.top = t + hh - 7 + "px"; }
-    },
-    []
-  );
-
-  const positionAllHandles = useCallback(
-    (zone: HTMLElement, img: HTMLImageElement) => {
-      zone.querySelectorAll<HTMLDivElement>(".resize-handle").forEach((h) =>
-        positionHandle(h, img)
-      );
-    },
-    [positionHandle]
-  );
-
-  const moveDrag = useCallback(
-    (cx: number, cy: number) => {
-      const d = dragRef.current;
-      if (!d) return;
-      const { img, zone, ox, oy } = d;
-      const zw = zone.offsetWidth,
-        zh = zone.offsetHeight;
-      let nl = cx - ox,
-        nt = cy - oy;
-      nl = Math.max(-img.offsetWidth * 0.7, Math.min(nl, zw - img.offsetWidth * 0.3));
-      nt = Math.max(-img.offsetHeight * 0.7, Math.min(nt, zh - img.offsetHeight * 0.3));
-      img.style.left = nl + "px";
-      img.style.top = nt + "px";
-      positionAllHandles(zone, img);
-    },
-    [positionAllHandles]
-  );
-
-  const doResize = useCallback(
-    (cx: number, cy: number) => {
-      const r = resizeRef.current;
-      if (!r) return;
-      const { img, zone, dir, startX, startY, startL, startT, startW, startH } = r;
-      const dx = cx - startX,
-        dy = cy - startY;
-      let nl = startL,
-        nt = startT,
-        nw = startW,
-        nh = startH;
-
-      if (dir === "se") { nw = Math.max(IMG_MIN, startW + dx); nh = Math.max(IMG_MIN, startH + dy); }
-      if (dir === "sw") { nw = Math.max(IMG_MIN, startW - dx); nl = startL + startW - nw; nh = Math.max(IMG_MIN, startH + dy); }
-      if (dir === "ne") { nw = Math.max(IMG_MIN, startW + dx); nt = startT + startH - Math.max(IMG_MIN, startH - dy); nh = Math.max(IMG_MIN, startH - dy); }
-      if (dir === "nw") { nw = Math.max(IMG_MIN, startW - dx); nl = startL + startW - nw; nt = startT + startH - Math.max(IMG_MIN, startH - dy); nh = Math.max(IMG_MIN, startH - dy); }
-
-      img.style.left = nl + "px";
-      img.style.top = nt + "px";
-      img.style.width = nw + "px";
-      img.style.height = nh + "px";
-      positionAllHandles(zone, img);
-    },
-    [positionAllHandles]
-  );
-
-  // Global mouse/touch listeners
-  useEffect(() => {
-    const onMouseMove = (e: MouseEvent) => {
-      if (dragRef.current) moveDrag(e.clientX, e.clientY);
-      if (resizeRef.current) doResize(e.clientX, e.clientY);
-    };
-    const onTouchMove = (e: TouchEvent) => {
-      const t = e.touches[0];
-      if (dragRef.current) moveDrag(t.clientX, t.clientY);
-      if (resizeRef.current) doResize(t.clientX, t.clientY);
-    };
-    const onUp = () => {
-      dragRef.current = null;
-      resizeRef.current = null;
-    };
-
-    document.addEventListener("mousemove", onMouseMove);
-    document.addEventListener("touchmove", onTouchMove, { passive: true });
-    document.addEventListener("mouseup", onUp);
-    document.addEventListener("touchend", onUp);
-    return () => {
-      document.removeEventListener("mousemove", onMouseMove);
-      document.removeEventListener("touchmove", onTouchMove);
-      document.removeEventListener("mouseup", onUp);
-      document.removeEventListener("touchend", onUp);
-    };
-  }, [moveDrag, doResize]);
-
-  // ── HELPERS DE IMAGEM ──
-  const defaultImagePosition = useCallback(
-    (
-      zone: HTMLElement,
-      naturalW: number,
-      naturalH: number
-    ): { x: number; y: number; w: number; h: number } => {
-      const zw = zone.offsetWidth || 1080;
-      const zh = zone.offsetHeight || 500;
-      const zoneAspect = zw / zh;
-      const imgAspect = naturalW / naturalH;
-
-      let w = zw;
-      let h = zh;
-      if (imgAspect > zoneAspect) {
-        h = zh;
-        w = zh * imgAspect;
-      } else {
-        w = zw;
-        h = zw / imgAspect;
-      }
-
-      return {
-        x: (zw - w) / 2,
-        y: (zh - h) / 2,
-        w: w,
-        h: h,
-      };
-    },
-    []
-  );
-
+  // Aplicar imagem ajustada a uma zona de foto
   const applyImageToZone = useCallback(
-    (
-      zone: HTMLElement,
-      src: string,
-      naturalW?: number,
-      naturalH?: number,
-      existingImg?: HTMLImageElement | null
-    ) => {
-      const img = existingImg || zone.querySelector<HTMLImageElement>("img.slide-photo");
-      if (img) {
-        img.src = src;
-        if (naturalW && naturalH) {
-          img.onload = () => {
-            const pos = defaultImagePosition(zone, naturalW, naturalH);
-            img.style.left = pos.x + "px";
-            img.style.top = pos.y + "px";
-            img.style.width = pos.w + "px";
-            img.style.height = pos.h + "px";
-            positionAllHandles(zone, img);
-          };
-        } else {
-          positionAllHandles(zone, img);
+    (zone: HTMLElement, imgData: SlideImage, slideId: string, imgIdx: number) => {
+      const img = zone.querySelector<HTMLImageElement>("img.slide-photo");
+      if (!img) return;
+
+      img.src = imgData.src;
+      img.onload = () => {
+        const zw = zone.clientWidth || 1120;
+        const zh = zone.clientHeight || 520;
+        const nw = img.naturalWidth || 1200;
+        const nh = img.naturalHeight || 800;
+
+        let w = imgData.w;
+        let h = imgData.h;
+        let x = imgData.x;
+        let y = imgData.y;
+
+        if (w === 0 || h === 0) {
+          const scale = Math.max(zw / nw, zh / nh);
+          w = nw * scale;
+          h = nh * scale;
+          x = (zw - w) / 2;
+          y = (zh - h) / 2;
+
+          setSlides((prev) =>
+            prev.map((s) =>
+              s.id === slideId
+                ? {
+                    ...s,
+                    images: s.images.map((im, i) =>
+                      i === imgIdx
+                        ? { ...im, x, y, w, h, naturalW: nw, naturalH: nh }
+                        : im
+                    ),
+                  }
+                : s
+            )
+          );
         }
-        return;
-      }
 
-      const newImg = document.createElement("img");
-      newImg.className = "slide-photo";
-      newImg.src = src;
-      newImg.alt = "Render do Ambiente";
-      newImg.onload = () => {
-        const nw = naturalW || newImg.naturalWidth;
-        const nh = naturalH || newImg.naturalHeight;
-        const pos = defaultImagePosition(zone, nw, nh);
-        newImg.style.left = pos.x + "px";
-        newImg.style.top = pos.y + "px";
-        newImg.style.width = pos.w + "px";
-        newImg.style.height = pos.h + "px";
-        positionAllHandles(zone, newImg);
+        img.style.width = w + "px";
+        img.style.height = h + "px";
+        img.style.left = x + "px";
+        img.style.top = y + "px";
       };
-      newImg.style.cssText = `position:absolute;cursor:move;user-select:none;touch-action:none;object-fit:cover;`;
-
-      zone.appendChild(newImg);
-
-      // Alças de redimensionamento
-      const corners = ["nw", "ne", "sw", "se"];
-      corners.forEach((dir) => {
-        const h = document.createElement("div");
-        h.className = "resize-handle " + dir;
-        h.dataset.dir = dir;
-        zone.appendChild(h);
-        positionHandle(h, newImg);
-
-        h.addEventListener("mousedown", (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          resizeRef.current = {
-            img: newImg, zone, dir,
-            startX: e.clientX, startY: e.clientY,
-            startL: newImg.offsetLeft, startT: newImg.offsetTop,
-            startW: newImg.offsetWidth, startH: newImg.offsetHeight,
-          };
-        });
-        h.addEventListener("touchstart", (e) => {
-          e.stopPropagation();
-          const t = e.touches[0];
-          resizeRef.current = {
-            img: newImg, zone, dir,
-            startX: t.clientX, startY: t.clientY,
-            startL: newImg.offsetLeft, startT: newImg.offsetTop,
-            startW: newImg.offsetWidth, startH: newImg.offsetHeight,
-          };
-        }, { passive: true });
-      });
-
-      // Ouvintes de arraste na imagem
-      newImg.addEventListener("mousedown", (e) => {
-        if (e.button !== 0) return;
-        e.preventDefault();
-        dragRef.current = {
-          img: newImg, zone,
-          ox: e.clientX - newImg.offsetLeft,
-          oy: e.clientY - newImg.offsetTop,
-        };
-      });
-      newImg.addEventListener("touchstart", (e) => {
-        const t = e.touches[0];
-        dragRef.current = {
-          img: newImg, zone,
-          ox: t.clientX - newImg.offsetLeft,
-          oy: t.clientY - newImg.offsetTop,
-        };
-      }, { passive: true });
-    },
-    [defaultImagePosition, positionHandle, positionAllHandles]
-  );
-
-  // ── UPLOAD DE FUNDO DA CAPA ──
-  const handleCoverBg = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const src = ev.target?.result as string;
-        setSlides((prev) =>
-          prev.map((s) => (s.id === "slide-capa" ? { ...s, coverBg: src } : s))
-        );
-      };
-      reader.readAsDataURL(file);
     },
     []
   );
 
-  // ── ADICIONAR SLIDE EXTRA / VAZIO ──
-  const addExtraSlide = useCallback((ambIdx: number) => {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = "image/*";
-    input.onchange = () => {
-      const file = input.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      const nomeAmb = ambientes[ambIdx]?.nome || `Ambiente ${ambIdx + 1}`;
-      reader.onload = (ev) => {
-        const src = ev.target?.result as string;
-        const slideId = generateId();
-        setSlides((prev) => {
-          const envSlideId = `slide-amb-${ambientes[ambIdx]?.id}`;
-          const idx = prev.findIndex((s) => s.id === envSlideId);
-          const newSlide: SlideData = {
-            id: slideId,
-            type: "extra",
-            ambientName: nomeAmb,
-            images: [],
-          };
-          const copy = [...prev];
-          copy.splice(idx + 1, 0, newSlide);
-          return copy;
-        });
-        setTimeout(() => {
-          const zone = document.getElementById(`zone-${slideId}`);
-          if (zone) {
-            applyImageToZone(zone, src);
-          }
-        }, 80);
-      };
-      reader.readAsDataURL(file);
-    };
-    input.click();
-  }, [ambientes, applyImageToZone]);
-
-  const addBlankSlide = useCallback(() => {
-    const id = generateId();
-    setSlides((prev) => [
-      ...prev,
-      { id, type: "blank", ambientName: "Slide em Branco", images: [] },
-    ]);
-  }, []);
-
-  const removeSlide = useCallback((slideId: string) => {
-    setSlides((prev) => prev.filter((s) => s.id !== slideId));
-  }, []);
-
-  // ── UPLOAD DE IMAGEM EM SLIDE DE AMBIENTE ──
-  const handleEnvFile = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>, slide: SlideData) => {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      files.forEach((file, fi) => {
-        const reader = new FileReader();
-        const zoneId =
-          slide.type === "env"
-            ? `zone-amb-${slide.ambientIndex}`
-            : `zone-${slide.id}`;
-        const nomeAmb = slide.ambientName;
-
-        reader.onload = (ev) => {
-          const src = ev.target?.result as string;
-          if (fi === 0) {
-            const zone = document.getElementById(zoneId);
-            if (zone) {
-              applyImageToZone(zone, src);
-            }
-          } else {
-            const newId = generateId();
-            setSlides((prev) => {
-              const idx = prev.findIndex((s) => s.id === slide.id);
-              const newSlide: SlideData = {
-                id: newId,
-                type: "extra",
-                ambientName: nomeAmb,
-                images: [],
-              };
-              const copy = [...prev];
-              copy.splice(idx + 1, 0, newSlide);
-              return copy;
-            });
-            setTimeout(() => {
-              const zone = document.getElementById(`zone-${newId}`);
-              if (zone) {
-                applyImageToZone(zone, src);
-              }
-            }, 80);
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-      e.target.value = "";
-    },
-    [applyImageToZone]
-  );
-
-  // Auto-load padrão de imagens nas zonas
+  // Handler de mouse para Drag e Resize
   useEffect(() => {
-    slides.forEach((slide) => {
-      if (slide.images.length > 0) {
-        const zoneId = slide.type === "env"
-          ? `zone-amb-${slide.ambientIndex}`
-          : `zone-${slide.id}`;
-        const timer = setTimeout(() => {
-          const zone = document.getElementById(zoneId);
-          if (zone && !zone.querySelector("img.slide-photo")) {
-            applyImageToZone(zone, slide.images[0].src, slide.images[0].naturalW, slide.images[0].naturalH);
-          }
-        }, 120);
-        timersRef.current.push(timer);
+    const handleMouseMove = (e: MouseEvent) => {
+      if (dragStateRef.current) {
+        const { img, zone, ox, oy } = dragStateRef.current;
+        const rect = zone.getBoundingClientRect();
+        const nx = e.clientX - rect.left - ox;
+        const ny = e.clientY - rect.top - oy;
+        img.style.left = nx + "px";
+        img.style.top = ny + "px";
       }
-    });
-    return () => {
-      timersRef.current.forEach(clearTimeout);
-      timersRef.current = [];
+
+      if (resizeStateRef.current) {
+        const {
+          img,
+          zone,
+          dir,
+          startX,
+          startY,
+          startL,
+          startT,
+          startW,
+          startH,
+        } = resizeStateRef.current;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        let nl = startL;
+        let nt = startT;
+        let nw = startW;
+        let nh = startH;
+
+        if (dir.includes("e")) nw = Math.max(IMG_MIN, startW + dx);
+        if (dir.includes("s")) nh = Math.max(IMG_MIN, startH + dy);
+        if (dir.includes("w")) {
+          const potW = startW - dx;
+          if (potW >= IMG_MIN) {
+            nl = startL + dx;
+            nw = potW;
+          }
+        }
+        if (dir.includes("n")) {
+          const potH = startH - dy;
+          if (potH >= IMG_MIN) {
+            nt = startT + dy;
+            nh = potH;
+          }
+        }
+
+        img.style.left = nl + "px";
+        img.style.top = nt + "px";
+        img.style.width = nw + "px";
+        img.style.height = nh + "px";
+      }
     };
-  }, [slides, applyImageToZone]);
+
+    const handleMouseUp = () => {
+      if (dragStateRef.current) {
+        const { img, zone } = dragStateRef.current;
+        const slideId = zone.getAttribute("data-slide-id");
+        const imgIdx = parseInt(zone.getAttribute("data-img-idx") || "0", 10);
+        const x = parseFloat(img.style.left) || 0;
+        const y = parseFloat(img.style.top) || 0;
+
+        if (slideId) {
+          setSlides((prev) =>
+            prev.map((s) =>
+              s.id === slideId
+                ? {
+                    ...s,
+                    images: s.images.map((im, i) =>
+                      i === imgIdx ? { ...im, x, y } : im
+                    ),
+                  }
+                : s
+            )
+          );
+        }
+        dragStateRef.current = null;
+      }
+
+      if (resizeStateRef.current) {
+        const { img, zone } = resizeStateRef.current;
+        const slideId = zone.getAttribute("data-slide-id");
+        const imgIdx = parseInt(zone.getAttribute("data-img-idx") || "0", 10);
+        const x = parseFloat(img.style.left) || 0;
+        const y = parseFloat(img.style.top) || 0;
+        const w = parseFloat(img.style.width) || 0;
+        const h = parseFloat(img.style.height) || 0;
+
+        if (slideId) {
+          setSlides((prev) =>
+            prev.map((s) =>
+              s.id === slideId
+                ? {
+                    ...s,
+                    images: s.images.map((im, i) =>
+                      i === imgIdx ? { ...im, x, y, w, h } : im
+                    ),
+                  }
+                : s
+            )
+          );
+        }
+        resizeStateRef.current = null;
+      }
+    };
+
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseup", handleMouseUp);
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseup", handleMouseUp);
+    };
+  }, []);
+
+  // Adicionar Slide Vazio
+  const handleAddSlide = () => {
+    const newSlide: SlideData = {
+      id: generateId(),
+      type: "blank",
+      ambientName: "Novo Slide",
+      images: [],
+      customTitle: "TÍTULO DO SLIDE",
+      customText: "Insira aqui o texto ou conteúdo deste slide...",
+    };
+    setSlides((prev) => [...prev, newSlide]);
+    setTimeout(() => {
+      document.getElementById(newSlide.id)?.scrollIntoView({ behavior: "smooth" });
+    }, 100);
+  };
+
+  // Remover Slide
+  const handleRemoveSlide = (slideId: string) => {
+    setSlides((prev) => prev.filter((s) => s.id !== slideId));
+  };
+
+  // Upload de Imagem de Fundo (Capa)
+  const handleCoverBgUpload = (e: React.ChangeEvent<HTMLInputElement>, slideId: string) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const src = reader.result as string;
+      setSlides((prev) =>
+        prev.map((s) => (s.id === slideId ? { ...s, coverBg: src } : s))
+      );
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // Upload de Imagem em Zona de Foto
+  const handleImageUpload = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    slideId: string,
+    imgIdx: number
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const src = reader.result as string;
+      setSlides((prev) =>
+        prev.map((s) =>
+          s.id === slideId
+            ? {
+                ...s,
+                images: s.images.map((im, i) =>
+                  i === imgIdx
+                    ? { ...im, src, x: 0, y: 0, w: 0, h: 0 }
+                    : im
+                ),
+              }
+            : s
+        )
+      );
+    };
+    reader.readAsDataURL(file);
+  };
 
   const totalCalculado = calcularTotal(ambientes);
 
   return (
     <div className="apresentacao-root">
-      {/* ── TOOLBAR SUPERIOR ── */}
-      <header className="top-toolbar">
-        <div className="toolbar-container">
-          <div className="brand-group">
-            <img
-              src="/imagens-explan/Group.png"
-              alt="Explan"
-              className="brand-logo"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = "/imagens-explan/Explan.png";
-              }}
-            />
-            <div className="brand-divider" />
-            <div className="brand-titles">
-              <span className="brand-name">EXPLAN</span>
-              <span className="page-subtitle">Apresentação Comercial</span>
-            </div>
+      {/* ── TOOLBAR DE CONTROLES ── */}
+      <header className="apresentacao-toolbar no-print">
+        <div className="toolbar-left">
+          <div className="toolbar-brand">
+            <span className="brand-title">EXPLAN</span>
+            <span className="brand-subtitle">Proposta Comercial Oficial</span>
           </div>
 
-          {/* Quick jump to slides */}
-          <div className="slide-selector">
-            <span className="selector-label">Ir para slide:</span>
-            <select
-              value={activeSlideIndex}
-              onChange={(e) => {
-                const idx = parseInt(e.target.value);
-                setActiveSlideIndex(idx);
-                const el = document.getElementById(slides[idx]?.id);
-                el?.scrollIntoView({ behavior: "smooth", block: "center" });
-              }}
-              className="select-slide-dropdown"
+          <div className="view-mode-toggle">
+            <button
+              type="button"
+              className={`mode-btn ${viewMode === "vetorial" ? "active" : ""}`}
+              onClick={() => setViewMode("vetorial")}
+              title="Modo Proposta Vetorial 100% Idêntica ao PDF"
             >
-              {slides.map((s, i) => (
-                <option key={s.id} value={i}>
-                  {String(i + 1).padStart(2, "0")} - {s.ambientName}
+              💎 Proposta Vetorial 1:1
+            </button>
+            <button
+              type="button"
+              className={`mode-btn ${viewMode === "studio" ? "active" : ""}`}
+              onClick={() => setViewMode("studio")}
+              title="Modo Studio de Renders e Ambientes"
+            >
+              🎨 Studio Renders
+            </button>
+          </div>
+        </div>
+
+        <div className="toolbar-center">
+          <div className="quick-jump">
+            <label htmlFor="slide-select">Ir para slide:</label>
+            <select
+              id="slide-select"
+              value={selectedSlideId}
+              onChange={(e) => {
+                const id = e.target.value;
+                setSelectedSlideId(id);
+                document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+              }}
+            >
+              {slides.map((s, idx) => (
+                <option key={s.id} value={s.id}>
+                  {String(idx + 1).padStart(2, "0")} - {s.ambientName}
                 </option>
               ))}
             </select>
           </div>
+        </div>
 
-          <div className="toolbar-actions">
-            <button className="btn-tool btn-outline" onClick={addBlankSlide}>
-              + Slide Vazio
-            </button>
-            <button className="btn-tool btn-primary" onClick={() => window.print()}>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <polyline points="6 9 6 2 18 2 18 9" />
-                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                <rect x="6" y="14" width="12" height="8" />
-              </svg>
-              Exportar PDF / Imprimir
-            </button>
-            <a href="/painel" className="btn-tool btn-secondary">
-              ← Painel
-            </a>
-          </div>
+        <div className="toolbar-right">
+          <button
+            type="button"
+            className="btn-toolbar btn-secondary"
+            onClick={handleAddSlide}
+          >
+            + Slide Vazio
+          </button>
+          <button
+            type="button"
+            className="btn-toolbar btn-primary"
+            onClick={() => window.print()}
+          >
+            🖨️ Exportar PDF / Imprimir
+          </button>
+          <a href="/painel" className="btn-toolbar btn-neutral">
+            ← Painel
+          </a>
         </div>
       </header>
 
-      {/* ── ÁREA DO APRESENTADOR / SLIDES ── */}
-      <main className="deck-container">
-        {slides.map((slide, slideIdx) => {
-          // ── SLIDE 1: CAPA ──
-          if (slide.type === "cover") {
-            return (
-              <section key={slide.id} id={slide.id} className="slide-deck-item">
-                <div className="slide-meta-header">
-                  <span className="slide-number-badge">01</span>
-                  <span className="slide-title-label">Capa Principal</span>
-                  <div className="slide-controls">
-                    <button
-                      className="btn-slide-action"
-                      onClick={() => document.getElementById("capa-file-input")?.click()}
-                    >
-                      Trocar foto de fundo
-                    </button>
+      {/* ── CONTAINER DOS SLIDES (16:9 WIDESCREEN) ── */}
+      <main className="apresentacao-container">
+        {slides.map((slide, sIdx) => {
+          return (
+            <section
+              key={slide.id}
+              id={slide.id}
+              className="slide-wrapper"
+              data-slide-type={slide.type}
+            >
+              <div className="slide-top-meta no-print">
+                <span className="slide-num-pill">
+                  {String(sIdx + 1).padStart(2, "0")}
+                </span>
+                <span className="slide-title-tag">{slide.ambientName}</span>
+
+                {slide.type === "cover" && (
+                  <label className="slide-action-btn">
+                    <span>Trocar foto de fundo</span>
                     <input
                       type="file"
-                      id="capa-file-input"
                       accept="image/*"
                       style={{ display: "none" }}
-                      onChange={handleCoverBg}
+                      onChange={(e) => handleCoverBgUpload(e, slide.id)}
                     />
-                  </div>
-                </div>
+                  </label>
+                )}
 
-                <div className="slide-canvas slide-cover-style">
-                  {slide.coverBg && (
-                    <img src={slide.coverBg} alt="Capa" className="cover-bg-image" />
-                  )}
-                  <div className="cover-dark-gradient" />
+                {slide.type === "blank" && (
+                  <button
+                    type="button"
+                    className="slide-action-btn btn-danger"
+                    onClick={() => handleRemoveSlide(slide.id)}
+                  >
+                    Excluir Slide
+                  </button>
+                )}
+              </div>
 
-                  <div className="cover-inner-content">
-                    <div className="mobile-rotate-pill">
-                      <span>GIRE O CELULAR PARA UMA MELHOR EXPERIÊNCIA!</span>
-                    </div>
-
-                    <div className="cover-logo-wrapper">
-                      <img
-                        src="/imagens-explan/Explan.png"
-                        alt="Explan Móveis Planejados"
-                        className="cover-logo-img"
-                      />
-                    </div>
-
-                    <div className="cover-welcome-track">
-                      <span className="line-accent" />
-                      <span className="welcome-text">BEM - VINDO</span>
-                      <span className="line-accent" />
-                    </div>
-
-                    <h1 className="cover-main-title">
-                      PROPOSTA DE MÓVEIS PLANEJADOS
-                    </h1>
-
-                    <div className="cover-client-box">
-                      <span
-                        className="client-name-editable"
-                        contentEditable
-                        suppressContentEditableWarning
-                      >
-                        {cliente?.nome || "CLIENTE EXCLUSIVO"}
-                      </span>
-                    </div>
-
-                    <div className="cover-footer-date">
-                      <span>{dataOrcamento}</span>
-                    </div>
-                  </div>
-                </div>
-              </section>
-            );
-          }
-
-          // ── SLIDE 2: SUMÁRIO ──
-          if (slide.type === "sumario") {
-            const itemsSumario = [
-              { num: "03", title: "QUEM SOMOS" },
-              { num: "04", title: "AMBIENTES CONTEMPLADOS" },
-              { num: "05", title: "DESCRIÇÃO DO PROJETO" },
-              { num: "06", title: "ETAPAS DE EXECUÇÃO" },
-              { num: "07", title: "NOSSA QUALIDADE" },
-              { num: "08", title: "OPCIONAIS ESSENCIAIS" },
-              { num: "09", title: "CRONOGRAMA DAS ETAPAS" },
-              { num: "10", title: "ACOMPANHAMENTO DA EXECUÇÃO" },
-              { num: "11", title: "INVESTIMENTO" },
-              { num: "12", title: "PROJETOS 3D & RENDERS" },
-              { num: "13", title: "LINHA PREMIUM" },
-              { num: "14", title: "LINHA MASTER" },
-              { num: "15", title: "FORMA DE PAGAMENTO" },
-              { num: "16", title: "CONTATO" },
-              { num: "17", title: "AGRADECIMENTO FINAL" },
-            ];
-
-            return (
-              <section key={slide.id} id={slide.id} className="slide-deck-item">
-                <div className="slide-meta-header">
-                  <span className="slide-number-badge">02</span>
-                  <span className="slide-title-label">Sumário Executivo</span>
-                </div>
-
-                <div className="slide-canvas slide-editorial-light">
-                  <div className="slide-top-bar">
-                    <span className="top-bar-category">PROPOSTA DE MÓVEIS PLANEJADOS</span>
-                    <img src="/imagens-explan/Explan.png" alt="Explan" className="top-bar-logo" />
-                  </div>
-
-                  <div className="sumario-content-wrap">
-                    <h2 className="editorial-main-title">SUMÁRIO</h2>
-
-                    <div className="sumario-grid">
-                      <div className="sumario-col">
-                        {itemsSumario.slice(0, 8).map((item) => (
-                          <div key={item.num} className="sumario-line">
-                            <span className="sumario-text">{item.title}</span>
-                            <span className="sumario-dots" />
-                            <span className="sumario-num">{item.num}</span>
-                          </div>
-                        ))}
-                      </div>
-
-                      <div className="sumario-col">
-                        {itemsSumario.slice(8).map((item) => (
-                          <div key={item.num} className="sumario-line">
-                            <span className="sumario-text">{item.title}</span>
-                            <span className="sumario-dots" />
-                            <span className="sumario-num">{item.num}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="slide-bottom-bar">
-                    <span className="footer-brand-text">EXPLAN MÓVEIS PLANEJADOS — GOIÂNIA / GO</span>
-                    <span className="footer-page-indicator">02</span>
-                  </div>
-                </div>
-              </section>
-            );
-          }
-
-          // ── SLIDE 3: QUEM SOMOS ──
-          if (slide.type === "quemsomos") {
-            return (
-              <section key={slide.id} id={slide.id} className="slide-deck-item">
-                <div className="slide-meta-header">
-                  <span className="slide-number-badge">03</span>
-                  <span className="slide-title-label">Quem Somos & Diferenciais</span>
-                </div>
-
-                <div className="slide-canvas slide-dark-luxury">
-                  <div className="slide-top-bar dark-mode">
-                    <span className="top-bar-category">NOSSA HISTÓRIA E COMPROMISSO</span>
-                    <img src="/imagens-explan/Explan.png" alt="Explan" className="top-bar-logo invert" />
-                  </div>
-
-                  <div className="quemsomos-container">
-                    <div className="quemsomos-quote-banner">
-                      <h2 className="quote-text">
-                        ESCUTA CUIDADOSA E SOLUÇÕES PENSADAS PARA CADA ROTINA.
-                      </h2>
-                    </div>
-
-                    <div className="pillars-grid">
-                      <div className="pillar-card">
-                        <span className="pillar-tag">NOSSA HISTÓRIA</span>
-                        <p className="pillar-desc">
-                          Em Goiânia, transformamos escolhas complexas em projetos claros, inteligentes e bem conduzidos.
-                        </p>
-                      </div>
-
-                      <div className="pillar-card">
-                        <span className="pillar-tag">NOSSOS DIFERENCIAIS</span>
-                        <p className="pillar-desc">
-                          Arquitetos, engenheiros e designers acompanhando de perto cada etapa da criação à instalação.
-                        </p>
-                      </div>
-
-                      <div className="pillar-card">
-                        <span className="pillar-tag">QUALIDADE</span>
-                        <p className="pillar-desc">
-                          Escritório, showroom e fábrica própria de ponta para maior controle, precisão e acabamento impecável.
-                        </p>
-                      </div>
-
-                      <div className="pillar-card">
-                        <span className="pillar-tag">ATENDIMENTO & PÓS-VENDA</span>
-                        <p className="pillar-desc">
-                          Garantia de 5 anos com suporte contínuo, transparência e segurança jurídica em todo o contrato.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="slide-bottom-bar dark-mode">
-                    <span className="footer-brand-text">EXPLAN — EXCELÊNCIA EM MARCENARIA SOB MEDIDA</span>
-                    <span className="footer-page-indicator">03</span>
-                  </div>
-                </div>
-              </section>
-            );
-          }
-
-          // ── SLIDE 4: AMBIENTES CONTEMPLADOS & ESCOPO ──
-          if (slide.type === "ambientes_lista") {
-            return (
-              <section key={slide.id} id={slide.id} className="slide-deck-item">
-                <div className="slide-meta-header">
-                  <span className="slide-number-badge">04</span>
-                  <span className="slide-title-label">Ambientes & Escopo Incluso</span>
-                </div>
-
-                <div className="slide-canvas slide-editorial-light">
-                  <div className="slide-top-bar">
-                    <span className="top-bar-category">ESCOPO DO PROJETO</span>
-                    <img src="/imagens-explan/Explan.png" alt="Explan" className="top-bar-logo" />
-                  </div>
-
-                  <div className="escopo-grid-layout">
-                    <div className="escopo-column">
-                      <div className="escopo-header-box">
-                        <div className="escopo-icon-circle">
-                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                            <polyline points="9 22 9 12 15 12 15 22" />
-                          </svg>
-                        </div>
-                        <h3 className="escopo-col-title">Ambientes contemplados:</h3>
-                      </div>
-
-                      <ul className="escopo-items-list">
-                        {ambientes.length > 0 ? (
-                          ambientes.map((amb, i) => (
-                            <li key={amb.id || i} className="escopo-item">
-                              <span className="bullet-dash">—</span>
-                              <span className="item-text-main">{amb.nome}</span>
-                            </li>
-                          ))
-                        ) : (
-                          <>
-                            <li className="escopo-item"><span className="bullet-dash">—</span> 02 Quartos</li>
-                            <li className="escopo-item"><span className="bullet-dash">—</span> 01 Suíte Master</li>
-                            <li className="escopo-item"><span className="bullet-dash">—</span> Hall + Sala de Estar</li>
-                            <li className="escopo-item"><span className="bullet-dash">—</span> Sala de Jantar integrada a Cozinha</li>
-                            <li className="escopo-item"><span className="bullet-dash">—</span> 01 Banheiro Social</li>
-                            <li className="escopo-item"><span className="bullet-dash">—</span> 01 Área de Serviço</li>
-                            <li className="escopo-item"><span className="bullet-dash">—</span> Varanda Gourmet</li>
-                          </>
-                        )}
-                      </ul>
-                    </div>
-
-                    <div className="escopo-column highlight-col">
-                      <div className="escopo-header-box">
-                        <div className="escopo-icon-circle green">
-                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                            <polyline points="20 6 9 17 4 12" />
-                          </svg>
-                        </div>
-                        <h3 className="escopo-col-title">O que está incluído:</h3>
-                      </div>
-
-                      <ul className="escopo-items-list">
-                        <li className="escopo-item check-item">
-                          <span className="check-mark">✓</span>
-                          <span>Caderno Técnico completo e detalhado;</span>
-                        </li>
-                        <li className="escopo-item check-item">
-                          <span className="check-mark">✓</span>
-                          <span>Projeto executivo para fabricação milimétrica;</span>
-                        </li>
-                        <li className="escopo-item check-item">
-                          <span className="check-mark">✓</span>
-                          <span>Preparação e proteção completa com salva-piso;</span>
-                        </li>
-                        <li className="escopo-item check-item">
-                          <span className="check-mark">✓</span>
-                          <span>Execução de todos os móveis planejados contratados;</span>
-                        </li>
-                        <li className="escopo-item check-item">
-                          <span className="check-mark">✓</span>
-                          <span>Instalação completa da iluminação dos móveis (LED);</span>
-                        </li>
-                        <li className="escopo-item check-item">
-                          <span className="check-mark">✓</span>
-                          <span>Limpeza técnica e organização após montagem;</span>
-                        </li>
-                        <li className="escopo-item check-item">
-                          <span className="check-mark">✓</span>
-                          <span>Garantia oficial de 5 anos com certificado.</span>
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
-
-                  <div className="slide-bottom-bar">
-                    <span className="footer-brand-text">EXPLAN MÓVEIS PLANEJADOS</span>
-                    <span className="footer-page-indicator">04</span>
-                  </div>
-                </div>
-              </section>
-            );
-          }
-
-          // ── SLIDE 5: DESCRIÇÃO DO PROJETO ──
-          if (slide.type === "descricao") {
-            return (
-              <section key={slide.id} id={slide.id} className="slide-deck-item">
-                <div className="slide-meta-header">
-                  <span className="slide-number-badge">05</span>
-                  <span className="slide-title-label">Descrição do Projeto</span>
-                  <div className="slide-controls">
-                    <button
-                      className="btn-slide-action"
-                      onClick={() => document.getElementById("file-descricao-img")?.click()}
-                    >
-                      Trocar foto do projeto
-                    </button>
-                    <input
-                      type="file"
-                      id="file-descricao-img"
-                      accept="image/*"
-                      style={{ display: "none" }}
-                      onChange={(e) => handleEnvFile(e, slide)}
+              {/* ── CORPO DO SLIDE 16:9 ── */}
+              <div className="slide-box">
+                {/* ── MODO VETORIAL OFICIAL (100% IDÊNTICO AO PDF COM OVERLAYS DINÂMICOS) ── */}
+                {viewMode === "vetorial" && slide.svgTemplate ? (
+                  <div className="slide-vector-container">
+                    {/* SVG Base Original em Vetor 1440x810 */}
+                    <img
+                      src={slide.svgTemplate}
+                      alt={slide.ambientName}
+                      className="slide-vector-art"
+                      draggable={false}
                     />
-                  </div>
-                </div>
 
-                <div className="slide-canvas slide-editorial-light">
-                  <div className="slide-top-bar">
-                    <span className="top-bar-category">CONCEITO ARQUITETÔNICO</span>
-                    <img src="/imagens-explan/Explan.png" alt="Explan" className="top-bar-logo" />
-                  </div>
-
-                  <div className="descricao-split-layout">
-                    <div className="descricao-text-side">
-                      <span className="section-mini-tag">SOBRE O PROJETO</span>
-                      <h2 className="descricao-headline">Equilíbrio, Estética e Máximo Aproveitamento</h2>
-
-                      <div
-                        className="descricao-body-editable"
-                        contentEditable
-                        suppressContentEditableWarning
-                      >
-                        <p>
-                          Trata-se de um projeto residencial exclusivo de móveis planejados, contemplando todos os ambientes integrados com harmonia e sofisticação.
-                        </p>
-                        <p>
-                          O projeto de marcenaria contempla o desenvolvimento milimétrico dos móveis de cada espaço, considerando o fluxo interno, a rotina dos moradores e a perfeita sinergia entre design moderno, durabilidade e ergonomia.
-                        </p>
-                        <p>
-                          Utilizamos materiais de alto padrão, painéis com acabamentos resistentes e sistemas de amortecimento de última geração para proporcionar conforto em cada detalhe.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="descricao-visual-side">
-                      <div className="render-viewport" id={`zone-${slide.id}`}>
-                        <div className="drag-helper-badge">Arraste para ajustar enquadramento</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="slide-bottom-bar">
-                    <span className="footer-brand-text">EXPLAN MÓVEIS PLANEJADOS</span>
-                    <span className="footer-page-indicator">05</span>
-                  </div>
-                </div>
-              </section>
-            );
-          }
-
-          // ── SLIDE 6: ETAPAS DE EXECUÇÃO ──
-          if (slide.type === "etapas") {
-            const etapas = [
-              {
-                num: "01",
-                title: "Briefing",
-                desc: "Primeira reunião destinada ao entendimento das necessidades do cliente. Definição de estilo, funcionalidade, acabamentos e orçamento.",
-              },
-              {
-                num: "02",
-                title: "Caderno Técnico",
-                desc: "Elaboração completa do projeto executivo com medidas finais, paginação, detalhamento construtivo, ferragens e iluminação.",
-              },
-              {
-                num: "03",
-                title: "Aprovação",
-                desc: "Apresentação detalhada ao cliente para conferência e validação. A produção só inicia após aprovação total.",
-              },
-              {
-                num: "04",
-                title: "Checklist do Local",
-                desc: "Vistoria técnica para conferir medidas finais, pontos elétricos, hidráulicos, prumos e nivelamentos antes da montagem.",
-              },
-              {
-                num: "05",
-                title: "Preparação do Ambiente",
-                desc: "Proteção completa de pisos e superfícies com salva-piso e materiais antichoque, garantindo limpeza e integridade.",
-              },
-              {
-                num: "06",
-                title: "Execução & Montagem",
-                desc: "Fabricação em maquinário computadorizado de alta precisão, pré-montagem em fábrica e instalação por equipe especializada.",
-              },
-              {
-                num: "07",
-                title: "Certificado de Entrega",
-                desc: "Vistoria final com o cliente, entrega do certificado de conclusão, manual de cuidados e início da garantia de 5 anos.",
-              },
-            ];
-
-            return (
-              <section key={slide.id} id={slide.id} className="slide-deck-item">
-                <div className="slide-meta-header">
-                  <span className="slide-number-badge">06</span>
-                  <span className="slide-title-label">Etapas de Execução</span>
-                </div>
-
-                <div className="slide-canvas slide-editorial-light">
-                  <div className="slide-top-bar">
-                    <span className="top-bar-category">METODOLOGIA EXPLAN</span>
-                    <img src="/imagens-explan/Explan.png" alt="Explan" className="top-bar-logo" />
-                  </div>
-
-                  <div className="etapas-main-wrap">
-                    <div className="etapas-header-box">
-                      <h2 className="etapas-title">ETAPAS DA EXECUÇÃO</h2>
-                      <div className="etapas-pills-flow">
-                        {etapas.map((et) => (
-                          <div key={et.num} className="etapa-flow-step">
-                            <span className="step-badge">{et.num}</span>
-                            <span className="step-name">{et.title}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="etapas-cards-list">
-                      {etapas.map((et) => (
-                        <div key={et.num} className="etapa-detail-row">
-                          <div className="etapa-num-circle">{et.num}</div>
-                          <div className="etapa-text-block">
-                            <strong className="etapa-block-title">{et.title}</strong> —{" "}
-                            <span className="etapa-block-desc">{et.desc}</span>
-                          </div>
+                    {/* OVERLAYS DINÂMICOS CONFORME O USO / CLIENTE */}
+                    {slide.type === "cover" && (
+                      <div className="vector-overlay cover-overlay">
+                        <div className="cover-client-box-dynamic">
+                          {cliente.nome ? (
+                            <span className="client-text-dynamic">{cliente.nome.toUpperCase()}</span>
+                          ) : (
+                            <span className="client-text-dynamic">CLIENTE EXCLUSIVO</span>
+                          )}
                         </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="slide-bottom-bar">
-                    <span className="footer-brand-text">EXPLAN MÓVEIS PLANEJADOS</span>
-                    <span className="footer-page-indicator">06</span>
-                  </div>
-                </div>
-              </section>
-            );
-          }
-
-          // ── SLIDES DE AMBIENTES (RENDERS & FOTOS) ──
-          if (slide.type === "env" || slide.type === "extra" || slide.type === "blank") {
-            const isExtra = slide.type === "extra" || slide.type === "blank";
-            const zoneId =
-              slide.type === "env"
-                ? `zone-amb-${slide.ambientIndex}`
-                : `zone-${slide.id}`;
-            const fileId =
-              slide.type === "env"
-                ? `file-amb-${ambientes[slide.ambientIndex!]?.id || slideIdx}`
-                : `file-${slide.id}`;
-
-            const pageNum = String(slideIdx + 1).padStart(2, "0");
-
-            return (
-              <section key={slide.id} id={slide.id} className="slide-deck-item">
-                <div className="slide-meta-header">
-                  <span className="slide-number-badge">{pageNum}</span>
-                  <span className="slide-title-label">{slide.ambientName}</span>
-
-                  <div className="slide-controls">
-                    {slide.type === "env" && (
-                      <button
-                        className="btn-slide-action btn-add-extra"
-                        onClick={() => addExtraSlide(slide.ambientIndex!)}
-                      >
-                        + Slide extra deste ambiente
-                      </button>
+                        <div className="cover-date-dynamic">
+                          {dataOrcamento.toUpperCase()}
+                        </div>
+                      </div>
                     )}
-                    <button
-                      className="btn-slide-action"
-                      onClick={() => document.getElementById(fileId)?.click()}
-                    >
-                      Trocar foto / render
-                    </button>
-                    <input
-                      type="file"
-                      id={fileId}
-                      accept="image/*"
-                      multiple
-                      style={{ display: "none" }}
-                      onChange={(e) => handleEnvFile(e, slide)}
-                    />
-                    {isExtra && (
-                      <button
-                        className="btn-slide-action btn-danger"
-                        onClick={() => removeSlide(slide.id)}
-                      >
-                        Remover slide
-                      </button>
+
+                    {slide.type === "ambientes_lista" && ambientes.length > 0 && (
+                      <div className="vector-overlay ambientes-overlay">
+                        <div className="ambientes-dynamic-col">
+                          <div className="ambientes-dynamic-title">Ambientes cadastrados:</div>
+                          <ul className="ambientes-dynamic-list">
+                            {ambientes.map((amb) => (
+                              <li key={amb.id}>
+                                <span className="item-bullet">✦</span>
+                                <strong>{amb.nome}</strong>
+                                {amb.itens.length > 0 && (
+                                  <span className="item-sub"> ({amb.itens.length} itens planejados)</span>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
                     )}
-                  </div>
-                </div>
 
-                <div className="slide-canvas slide-render-card">
-                  {/* Top Bar */}
-                  <div className="slide-top-bar">
-                    <span className="top-bar-category">PROPOSTA DE MÓVEIS PLANEJADOS</span>
-                    <img src="/imagens-explan/Explan.png" alt="Explan" className="top-bar-logo" />
-                  </div>
-
-                  {/* Main Render Area with Zoom & Drag */}
-                  <div className="render-main-zone" id={zoneId}>
-                    <div className="drag-helper-badge">Arraste para enquadrar | Puxe as alças para dimensionar</div>
-                  </div>
-
-                  {/* Bottom Room Banner */}
-                  <div className="slide-room-banner">
-                    <div className="banner-left">
-                      <span className="banner-room-title">
-                        {slide.type === "blank" ? (
-                          <span contentEditable suppressContentEditableWarning>
-                            Título do Ambiente (clique para editar)
-                          </span>
-                        ) : (
-                          slide.ambientName
-                        )}
-                      </span>
-                      <span className="banner-room-sub">PROJETO SOB MEDIDA COM ACABAMENTOS PREMIUM</span>
-                    </div>
-
-                    <div className="banner-right">
-                      <span className="banner-brand">EXPLAN MÓVEIS PLANEJADOS</span>
-                      <span className="banner-page-num">{pageNum}</span>
-                    </div>
-                  </div>
-                </div>
-              </section>
-            );
-          }
-
-          // ── SLIDE 11: INVESTIMENTO ──
-          if (slide.type === "investimento") {
-            return (
-              <section key={slide.id} id={slide.id} className="slide-deck-item">
-                <div className="slide-meta-header">
-                  <span className="slide-number-badge">11</span>
-                  <span className="slide-title-label">Tabela de Investimento</span>
-                </div>
-
-                <div className="slide-canvas slide-editorial-light">
-                  <div className="slide-top-bar">
-                    <span className="top-bar-category">PROPOSTA COMERCIAL</span>
-                    <img src="/imagens-explan/Explan.png" alt="Explan" className="top-bar-logo" />
-                  </div>
-
-                  <div className="investimento-layout">
-                    <div className="investimento-header">
-                      <h2 className="investimento-main-title">Investimento</h2>
-                      <span className="investimento-sub-title">Ambientes contemplados no projeto</span>
-                    </div>
-
-                    <div className="investimento-split">
-                      <div className="investimento-list-side">
-                        {ambientes.length > 0 ? (
-                          ambientes.map((amb, idx) => (
-                            <div key={amb.id || idx} className="investimento-row">
-                              <div className="inv-row-info">
-                                <span className="inv-room-name">{amb.nome}</span>
-                                <span className="inv-room-desc">
-                                  Soluções planejadas que integram conforto, funcionalidade e estética sob medida.
+                    {slide.type === "investimento" && (
+                      <div className="vector-overlay investimento-overlay">
+                        <div className="inv-dynamic-table">
+                          {ambientes.length > 0 ? (
+                            ambientes.slice(0, 5).map((amb) => (
+                              <div key={amb.id} className="inv-dynamic-row">
+                                <span className="inv-dynamic-name">{amb.nome}</span>
+                                <span className="inv-dynamic-dots"></span>
+                                <span className="inv-dynamic-val">
+                                  {amb.total ? formatarMoeda(amb.total) : "R$ 0,00"}
                                 </span>
                               </div>
-                              <div className="inv-row-price">
-                                {amb.total ? formatarMoeda(amb.total) : "R$ XX.XXX"}
-                              </div>
+                            ))
+                          ) : (
+                            <div className="inv-dynamic-empty">
+                              Nenhum ambiente adicionado ainda ao orçamento.
                             </div>
-                          ))
-                        ) : (
-                          <>
-                            <div className="investimento-row">
-                              <div className="inv-row-info">
-                                <span className="inv-room-name">Sala de Estar + Hall</span>
-                                <span className="inv-room-desc">Soluções planejadas que integram conforto, funcionalidade e estética.</span>
-                              </div>
-                              <div className="inv-row-price">R$ XX.XXX</div>
-                            </div>
-                            <div className="investimento-row">
-                              <div className="inv-row-info">
-                                <span className="inv-room-name">Sala de Jantar integrada à Cozinha</span>
-                                <span className="inv-room-desc">Integração inteligente dos ambientes com design e praticidade.</span>
-                              </div>
-                              <div className="inv-row-price">R$ XX.XXX</div>
-                            </div>
-                            <div className="investimento-row">
-                              <div className="inv-row-info">
-                                <span className="inv-room-name">Suíte Master</span>
-                                <span className="inv-room-desc">Ambiente acolhedor com marcenaria sob medida para seu descanso.</span>
-                              </div>
-                              <div className="inv-row-price">R$ XX.XXX</div>
-                            </div>
-                            <div className="investimento-row">
-                              <div className="inv-row-info">
-                                <span className="inv-room-name">Quarto 01 e Quarto 02</span>
-                                <span className="inv-room-desc">Funcionalidade e personalidade para cada detalhe.</span>
-                              </div>
-                              <div className="inv-row-price">R$ XX.XXX</div>
-                            </div>
-                          </>
-                        )}
-                      </div>
+                          )}
+                        </div>
 
-                      <div className="investimento-card-side">
-                        <div className="total-box-card">
-                          <span className="total-label-tag">VALOR GLOBAL DO PROJETO</span>
-                          <h3 className="total-number-display">
-                            {totalCalculado > 0 ? formatarMoeda(totalCalculado) : "R$ XXX.XXX"}
-                          </h3>
-                          <p className="total-notes">
-                            Valores apresentados conforme escopo contratado, incluindo fabricação, montagem e garantia.
+                        <div className="inv-dynamic-total-card">
+                          <span className="inv-total-label">INVESTIMENTO TOTAL:</span>
+                          <span className="inv-total-value">
+                            {formatarMoeda(totalCalculado)}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  /* ── MODO STUDIO / RENDER EDITORIAL HTML ── */
+                  <div className="slide-studio-container">
+                    {/* SLIDE 01: CAPA */}
+                    {slide.type === "cover" && (
+                      <div
+                        className="studio-slide slide-cover-theme"
+                        style={{
+                          backgroundImage: `url(${slide.coverBg || "/imagens-ambientes/pdf-capa-generica.jpg"})`,
+                        }}
+                      >
+                        <div className="cover-overlay-gradient"></div>
+                        <div className="cover-content">
+                          <div className="mobile-pill-badge">
+                            GIRE O CELULAR PARA UMA MELHOR EXPERIÊNCIA!
+                          </div>
+                          <div className="cover-logo-wrap">
+                            <img
+                              src="/pdf-assets/img_p1_43_2653x197.png"
+                              alt="Explan Móveis Planejados"
+                              className="cover-logo-img"
+                              onError={(e) => {
+                                (e.target as HTMLElement).style.display = "none";
+                              }}
+                            />
+                            <div className="cover-logo-fallback">explan</div>
+                          </div>
+                          <div className="cover-divider-tag">
+                            <span className="divider-line"></span>
+                            <span className="divider-text">B E M - V I N D O</span>
+                            <span className="divider-line"></span>
+                          </div>
+                          <h1 className="cover-main-title">
+                            PROPOSTA DE MÓVEIS PLANEJADOS
+                          </h1>
+                          <div className="cover-client-box">
+                            {cliente.nome || "CLIENTE EXCLUSIVO"}
+                          </div>
+                          <div className="cover-date-footer">
+                            {dataOrcamento.toUpperCase()}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* SLIDE 02: SUMÁRIO */}
+                    {slide.type === "sumario" && (
+                      <div className="studio-slide slide-cream-theme sumario-layout">
+                        <div className="slide-header-bar">
+                          <span className="header-subtitle">
+                            PROPOSTA DE MÓVEIS PLANEJADOS
+                          </span>
+                          <span className="header-logo-mini">explan</span>
+                        </div>
+                        <div className="sumario-body">
+                          <h2 className="sumario-title">
+                            <span className="gold-bar"></span> SUMÁRIO
+                          </h2>
+                          <div className="sumario-grid">
+                            <div className="sumario-col">
+                              {[
+                                { t: "QUEM SOMOS", p: "03" },
+                                { t: "AMBIENTES CONTEMPLADOS", p: "04" },
+                                { t: "DESCRIÇÃO DO PROJETO", p: "05" },
+                                { t: "ETAPAS DE EXECUÇÃO", p: "06" },
+                                { t: "NOSSA QUALIDADE", p: "07" },
+                                { t: "OPCIONAIS ESSENCIAIS", p: "08" },
+                                { t: "CRONOGRAMA DAS ETAPAS", p: "09" },
+                                { t: "ACOMPANHAMENTO DA EXECUÇÃO", p: "10" },
+                              ].map((it, idx) => (
+                                <div key={idx} className="sumario-item">
+                                  <span className="item-text">{it.t}</span>
+                                  <span className="item-dots"></span>
+                                  <span className="item-page">{it.p}</span>
+                                </div>
+                              ))}
+                            </div>
+                            <div className="sumario-col">
+                              {[
+                                { t: "INVESTIMENTO", p: "11" },
+                                { t: "PROJETOS 3D & RENDERS", p: "12" },
+                                { t: "LINHA PREMIUM", p: "13" },
+                                { t: "LINHA MASTER", p: "14" },
+                                { t: "FORMA DE PAGAMENTO", p: "15" },
+                                { t: "CONTATO", p: "16" },
+                                { t: "AGRADECIMENTO FINAL", p: "17" },
+                              ].map((it, idx) => (
+                                <div key={idx} className="sumario-item">
+                                  <span className="item-text">{it.t}</span>
+                                  <span className="item-dots"></span>
+                                  <span className="item-page">{it.p}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="slide-footer-bar">
+                          <span>EXPLAN MÓVEIS PLANEJADOS — GOIÂNIA / GO</span>
+                          <span>02</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* SLIDE 03: QUEM SOMOS */}
+                    {slide.type === "quemsomos" && (
+                      <div className="studio-slide slide-dark-theme quemsomos-layout">
+                        <div className="slide-header-bar dark">
+                          <span className="header-subtitle">
+                            NOSSA HISTÓRIA E COMPROMISSO
+                          </span>
+                          <span className="header-logo-mini">explan</span>
+                        </div>
+                        <div className="quemsomos-body">
+                          <h2 className="quemsomos-quote">
+                            ESCUTA CUIDADOSA E SOLUÇÕES PENSADAS PARA CADA ROTINA.
+                          </h2>
+                          <div className="quemsomos-grid">
+                            <div className="qs-card">
+                              <h3>NOSSA HISTÓRIA</h3>
+                              <p>
+                                Em Goiânia, transformamos escolhas complexas em projetos
+                                claros, inteligentes e bem conduzidos.
+                              </p>
+                            </div>
+                            <div className="qs-card">
+                              <h3>NOSSOS DIFERENCIAIS</h3>
+                              <p>
+                                Arquitetos, engenheiros e designers acompanhando de perto
+                                cada etapa da criação à instalação.
+                              </p>
+                            </div>
+                            <div className="qs-card">
+                              <h3>QUALIDADE</h3>
+                              <p>
+                                Escritório, showroom e fábrica própria de ponta para maior
+                                controle, precisão e acabamento impecável.
+                              </p>
+                            </div>
+                            <div className="qs-card">
+                              <h3>ATENDIMENTO & PÓS-VENDA</h3>
+                              <p>
+                                Garantia de 5 anos com suporte contínuo, transparência e
+                                segurança jurídica em todo o contrato.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="slide-footer-bar dark">
+                          <span>EXPLAN — EXCELÊNCIA EM MARCENARIA SOB MEDIDA</span>
+                          <span>03</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* SLIDE 04: AMBIENTES CONTEMPLADOS & ESCOPO */}
+                    {slide.type === "ambientes_lista" && (
+                      <div className="studio-slide slide-cream-theme escopo-layout">
+                        <div className="slide-header-bar">
+                          <span className="header-subtitle">ESCOPO DO PROJETO</span>
+                          <span className="header-logo-mini">explan</span>
+                        </div>
+                        <div className="escopo-body">
+                          <div className="escopo-grid">
+                            <div className="escopo-card">
+                              <h3>Ambientes contemplados:</h3>
+                              <ul>
+                                {ambientes.length > 0 ? (
+                                  ambientes.map((amb) => (
+                                    <li key={amb.id}>✦ {amb.nome}</li>
+                                  ))
+                                ) : (
+                                  <>
+                                    <li>✦ 02 Quartos</li>
+                                    <li>✦ 01 Suíte Master</li>
+                                    <li>✦ Hall + Sala de Estar</li>
+                                    <li>✦ Sala de Jantar integrada à Cozinha</li>
+                                    <li>✦ 01 Banheiro Social</li>
+                                    <li>✦ 01 Área de Serviço</li>
+                                    <li>✦ Varanda Gourmet</li>
+                                  </>
+                                )}
+                              </ul>
+                            </div>
+                            <div className="escopo-card">
+                              <h3>O que está incluído:</h3>
+                              <ul>
+                                <li>✓ Caderno Técnico completo</li>
+                                <li>✓ Projeto executivo para fabricação</li>
+                                <li>✓ Preparação do ambiente antes da instalação</li>
+                                <li>✓ Execução de todos os móveis planejados</li>
+                                <li>✓ Instalação completa da iluminação dos móveis</li>
+                                <li>✓ Limpeza e organização após a montagem</li>
+                                <li>✓ Garantia de 5 anos</li>
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="slide-footer-bar">
+                          <span>EXPLAN MÓVEIS PLANEJADOS</span>
+                          <span>04</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* SLIDE 05: DESCRIÇÃO DO PROJETO */}
+                    {slide.type === "descricao" && (
+                      <div className="studio-slide slide-cream-theme split-desc-layout">
+                        <div className="slide-header-bar">
+                          <span className="header-subtitle">CONCEITO ARQUITETÔNICO</span>
+                          <span className="header-logo-mini">explan</span>
+                        </div>
+                        <div className="split-desc-body">
+                          <div className="desc-text-col">
+                            <p>
+                              Trata-se de um projeto residencial de móveis planejados de alto
+                              padrão, contemplando ambientes integrados com foco em ergonomia,
+                              estética refinada e aproveitamento inteligente de cada espaço.
+                            </p>
+                            <p>
+                              O projeto de marcenaria contempla o desenvolvimento dos móveis
+                              de cada ambiente, considerando o fluxo interno, a rotina dos
+                              moradores e a integração entre os espaços, buscando equilíbrio
+                              entre estética, funcionalidade e acabamento impecável.
+                            </p>
+                          </div>
+                          <div
+                            className="desc-photo-col photo-zone"
+                            data-slide-id={slide.id}
+                            data-img-idx="0"
+                            onMouseDown={(e) => {
+                              const img = e.currentTarget.querySelector<HTMLImageElement>("img.slide-photo");
+                              if (img) {
+                                const rect = e.currentTarget.getBoundingClientRect();
+                                const ox = e.clientX - rect.left - (parseFloat(img.style.left) || 0);
+                                const oy = e.clientY - rect.top - (parseFloat(img.style.top) || 0);
+                                dragStateRef.current = { img, zone: e.currentTarget, ox, oy };
+                              }
+                            }}
+                          >
+                            <img
+                              src={slide.images[0]?.src || "/imagens-ambientes/pdf-sala-estar.jpg"}
+                              alt="Render Descrição"
+                              className="slide-photo"
+                            />
+                            <div className="photo-actions no-print">
+                              <label className="photo-btn">
+                                📷 Trocar
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  style={{ display: "none" }}
+                                  onChange={(e) => handleImageUpload(e, slide.id, 0)}
+                                />
+                              </label>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="slide-footer-bar">
+                          <span>EXPLAN MÓVEIS PLANEJADOS</span>
+                          <span>05</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* SLIDE 06: ETAPAS DE EXECUÇÃO */}
+                    {slide.type === "etapas" && (
+                      <div className="studio-slide slide-cream-theme etapas-layout">
+                        <div className="slide-header-bar">
+                          <span className="header-subtitle">METODOLOGIA EXPLAN</span>
+                          <span className="header-logo-mini">explan</span>
+                        </div>
+                        <div className="etapas-body">
+                          <h2 className="etapas-title">ETAPAS DA EXECUÇÃO</h2>
+                          <div className="etapas-grid-7">
+                            {[
+                              { n: "01", t: "Briefing", d: "Alinhamento de necessidades e desejos do cliente." },
+                              { n: "02", t: "Caderno Técnico", d: "Detalhamento milimétrico para fabricação." },
+                              { n: "03", t: "Aprovação", d: "Conferência e validação final com o cliente." },
+                              { n: "04", t: "Checklist Local", d: "Vistoria prévia de pontos elétricos e alvenaria." },
+                              { n: "05", t: "Preparação", d: "Proteção completa de pisos com salva-piso." },
+                              { n: "06", t: "Execução", d: "Fabricação computadorizada e montagem especializada." },
+                              { n: "07", t: "Entrega & Garantia", d: "Vistoria final e certificado de 5 anos." },
+                            ].map((st, i) => (
+                              <div key={i} className="etapa-card">
+                                <div className="etapa-num">{st.n}</div>
+                                <div className="etapa-h">{st.t}</div>
+                                <div className="etapa-d">{st.d}</div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="slide-footer-bar">
+                          <span>EXPLAN MÓVEIS PLANEJADOS</span>
+                          <span>06</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* SLIDES DE RENDERS POR AMBIENTE (ENV) */}
+                    {(slide.type === "env" ||
+                      slide.type === "nossa_qualidade" ||
+                      slide.type === "opcionais" ||
+                      slide.type === "cronograma" ||
+                      slide.type === "acompanhamento") && (
+                      <div className="studio-slide slide-cream-theme render-layout">
+                        <div className="slide-header-bar">
+                          <span className="header-subtitle">PROPOSTA DE MÓVEIS PLANEJADOS</span>
+                          <span className="header-logo-mini">explan</span>
+                        </div>
+                        <div
+                          className="render-viewport photo-zone"
+                          data-slide-id={slide.id}
+                          data-img-idx="0"
+                          onMouseDown={(e) => {
+                            const img = e.currentTarget.querySelector<HTMLImageElement>("img.slide-photo");
+                            if (img) {
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              const ox = e.clientX - rect.left - (parseFloat(img.style.left) || 0);
+                              const oy = e.clientY - rect.top - (parseFloat(img.style.top) || 0);
+                              dragStateRef.current = { img, zone: e.currentTarget, ox, oy };
+                            }
+                          }}
+                        >
+                          <img
+                            src={slide.images[0]?.src || "/imagens-apresenta/pdf-sala-estar.png"}
+                            alt={slide.ambientName}
+                            className="slide-photo"
+                          />
+                          <div className="photo-actions no-print">
+                            <label className="photo-btn">
+                              📷 Trocar Foto / Render
+                              <input
+                                type="file"
+                                accept="image/*"
+                                style={{ display: "none" }}
+                                onChange={(e) => handleImageUpload(e, slide.id, 0)}
+                              />
+                            </label>
+                          </div>
+                        </div>
+                        <div className="render-caption-bar">
+                          <span className="caption-ambient">{slide.ambientName.toUpperCase()}</span>
+                          <span className="caption-brand">EXPLAN MÓVEIS PLANEJADOS</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* SLIDE 11/12: INVESTIMENTO */}
+                    {(slide.type === "investimento" || slide.type === "investimento_2") && (
+                      <div className="studio-slide slide-cream-theme investimento-layout">
+                        <div className="slide-header-bar">
+                          <span className="header-subtitle">PROPOSTA COMERCIAL</span>
+                          <span className="header-logo-mini">explan</span>
+                        </div>
+                        <div className="inv-body">
+                          <h2 className="inv-title">INVESTIMENTO</h2>
+                          <div className="inv-table-wrap">
+                            {ambientes.map((amb) => (
+                              <div key={amb.id} className="inv-row">
+                                <div className="inv-row-name">{amb.nome}</div>
+                                <div className="inv-row-dots"></div>
+                                <div className="inv-row-price">
+                                  {amb.total ? formatarMoeda(amb.total) : "R$ XX.XXX"}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                          <div className="inv-total-box">
+                            <span className="total-label">INVESTIMENTO TOTAL:</span>
+                            <span className="total-val">{formatarMoeda(totalCalculado)}</span>
+                          </div>
+                        </div>
+                        <div className="slide-footer-bar">
+                          <span>EXPLAN MÓVEIS PLANEJADOS</span>
+                          <span>11</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* SLIDE 13: LINHA PREMIUM */}
+                    {slide.type === "premium" && (
+                      <div className="studio-slide slide-cream-theme specs-layout">
+                        <div className="slide-header-bar">
+                          <span className="header-subtitle">ESPECIFICAÇÕES TÉCNICAS</span>
+                          <span className="header-logo-mini">explan</span>
+                        </div>
+                        <div className="specs-body">
+                          <h2>LINHA PREMIUM</h2>
+                          <p className="specs-sub">Equilíbrio perfeito entre custo, sofisticação e durabilidade.</p>
+                          <div className="specs-grid-8">
+                            {["Ferragens Häfele com amortecimento", "MDF 15 mm estrutural", "Aplicativo de acompanhamento", "Seguro durante toda a execução", "Preparação com salva-piso", "Garantia de 5 anos", "ART do responsável técnico", "Parcelamento facilitado"].map((item, idx) => (
+                              <div key={idx} className="spec-card">
+                                <span className="spec-icon">✦</span>
+                                <span>{item}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="slide-footer-bar">
+                          <span>EXPLAN MÓVEIS PLANEJADOS</span>
+                          <span>13</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* SLIDE 14: LINHA MASTER */}
+                    {slide.type === "master" && (
+                      <div className="studio-slide slide-cream-theme specs-layout master-theme">
+                        <div className="slide-header-bar">
+                          <span className="header-subtitle">ESPECIFICAÇÕES TÉCNICAS SUPERIORES</span>
+                          <span className="header-logo-mini">explan</span>
+                        </div>
+                        <div className="specs-body">
+                          <h2>LINHA MASTER</h2>
+                          <p className="specs-sub">A máxima expressão em engenharia e tecnologia para marcenaria sob medida.</p>
+                          <div className="specs-grid-8">
+                            {["Ferragens Blum austríacas", "MDF 18 mm robusto em caixas e portas", "Pré-montagem completa na fábrica", "Controle de qualidade milimétrico", "Seguro total da obra", "ART do responsável técnico", "Preparação avançada do local", "Garantia total de 5 anos"].map((item, idx) => (
+                              <div key={idx} className="spec-card master">
+                                <span className="spec-icon">★</span>
+                                <span>{item}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="slide-footer-bar">
+                          <span>EXPLAN MÓVEIS PLANEJADOS</span>
+                          <span>14</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* SLIDE 15: FORMA DE PAGAMENTO */}
+                    {slide.type === "pagamento" && (
+                      <div className="studio-slide slide-cream-theme pagamento-layout">
+                        <div className="slide-header-bar">
+                          <span className="header-subtitle">CONDIÇÕES COMERCIAIS</span>
+                          <span className="header-logo-mini">explan</span>
+                        </div>
+                        <div className="pag-body">
+                          <h2>FORMA DE PAGAMENTO</h2>
+                          <p className="pag-sub">O investimento é distribuído de forma transparente acompanhando cada marco do projeto.</p>
+                          <div className="pag-milestones-6">
+                            {[
+                              { m: "1", t: "Assinatura do Contrato", d: "Início do desenvolvimento executivo." },
+                              { m: "2", t: "Aprovação do Caderno Técnico", d: "Validação milimétrica pelo cliente." },
+                              { m: "3", t: "Início da Fabricação", d: "Corte e usinagem computadorizada." },
+                              { m: "4", t: "Durante a Execução", d: "Avanço da produção e pré-montagem." },
+                              { m: "5", t: "Início da Instalação", d: "Equipe especializada no local." },
+                              { m: "6", t: "Entrega e Vistoria Final", d: "Certificado de entrega e garantia 5 anos." },
+                            ].map((st, i) => (
+                              <div key={i} className="pag-card">
+                                <div className="pag-num">{st.m}</div>
+                                <div className="pag-t">{st.t}</div>
+                                <div className="pag-d">{st.d}</div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="slide-footer-bar">
+                          <span>EXPLAN MÓVEIS PLANEJADOS</span>
+                          <span>15</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* SLIDE 16: CONTATO */}
+                    {slide.type === "contato" && (
+                      <div className="studio-slide slide-cream-theme split-contato-layout">
+                        <div className="contato-photo-side">
+                          <img src="/imagens-ambientes/pdf-dormitorio-master.jpg" alt="Explan Contato" />
+                        </div>
+                        <div className="contato-info-side">
+                          <div className="manifesto-box">
+                            <p>
+                              Projetos pensados para além do agora. A Explan conduz cada escolha
+                              com clareza, precisão e atenção aos detalhes, transformando ambientes
+                              em espaços que fazem sentido para a vida.
+                            </p>
+                          </div>
+                          <div className="contato-details">
+                            <h3>EXPLAN MÓVEIS PLANEJADOS</h3>
+                            <p>Goiânia — GO</p>
+                            <p>Atendimento exclusivo com hora marcada</p>
+                            <p className="contato-phone">(62) 99999-0000</p>
+                            <p className="contato-web">explanmoveisplanejados.com.br</p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* SLIDE 17: AGRADECIMENTO FINAL */}
+                    {slide.type === "agradecimento" && (
+                      <div className="studio-slide slide-dark-theme split-agradece-layout">
+                        <div className="agradece-info-side">
+                          <h2 className="agradece-title">OBRIGADO!</h2>
+                          <p className="agradece-text">
+                            Agradecemos a confiança em nosso trabalho. Estamos à disposição para
+                            conduzir cada etapa do seu projeto com clareza, cuidado e transparência.
                           </p>
-                          <div className="total-guarantee-pill">
-                            <span>GARANTIA OFICIAL DE 5 ANOS</span>
+                          <p className="agradece-sub">
+                            Esperamos em breve transformar suas escolhas em um ambiente pensado para
+                            além do agora.
+                          </p>
+                          <div className="agradece-signature">
+                            <strong>ATENCIOSAMENTE, EQUIPE EXPLAN</strong>
+                            <span>QUALIDADE, TRANSPARÊNCIA E EXCELÊNCIA NA EXECUÇÃO</span>
                           </div>
                         </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="slide-bottom-bar">
-                    <span className="footer-brand-text">Valores apresentados conforme escopo contratado.</span>
-                    <span className="footer-page-indicator">11</span>
-                  </div>
-                </div>
-              </section>
-            );
-          }
-
-          // ── SLIDE 13: LINHA PREMIUM ──
-          if (slide.type === "premium") {
-            const specsPremium = [
-              { title: "Ferragens Häfele", desc: "Amortecimento suave e alta resistência." },
-              { title: "MDF 15 mm", desc: "Estrutura robusta com acabamento melamínico." },
-              { title: "Aplicativo de Acompanhamento", desc: "Acompanhe cada etapa da montagem em tempo real." },
-              { title: "Seguro de Execução", desc: "Cobertura total durante toda a instalação." },
-              { title: "Preparação do Ambiente", desc: "Proteção completa de pisos com salva-piso." },
-              { title: "Garantia de 5 anos", desc: "Segurança e tranquilidade comprovadas." },
-              { title: "ART do Responsável Técnico", desc: "Emissão de responsabilidade técnica oficial." },
-              { title: "Parcelamento Facilitado", desc: "Condições especiais em até 6x sem juros." },
-            ];
-
-            return (
-              <section key={slide.id} id={slide.id} className="slide-deck-item">
-                <div className="slide-meta-header">
-                  <span className="slide-number-badge">13</span>
-                  <span className="slide-title-label">Especificação — Linha Premium</span>
-                </div>
-
-                <div className="slide-canvas slide-editorial-light">
-                  <div className="slide-top-bar">
-                    <span className="top-bar-category">ESPECIFICAÇÕES TÉCNICAS</span>
-                    <img src="/imagens-explan/Explan.png" alt="Explan" className="top-bar-logo" />
-                  </div>
-
-                  <div className="specs-layout-wrapper">
-                    <div className="specs-header-box">
-                      <span className="specs-badge">LINHA PADRÃO EXPLAN</span>
-                      <h2 className="specs-main-title">Linha Premium</h2>
-                      <p className="specs-subtitle">
-                        Uma especificação equilibrada entre desempenho, conforto e acabamento.
-                      </p>
-                    </div>
-
-                    <div className="specs-grid-container">
-                      {specsPremium.map((spec, i) => (
-                        <div key={i} className="spec-card-item">
-                          <div className="spec-card-dot" />
-                          <div className="spec-card-text">
-                            <span className="spec-card-title">{spec.title}</span>
-                            <span className="spec-card-desc">{spec.desc}</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="slide-bottom-bar">
-                    <span className="footer-brand-text">EXPLAN MÓVEIS PLANEJADOS — LINHA PREMIUM</span>
-                    <span className="footer-page-indicator">13</span>
-                  </div>
-                </div>
-              </section>
-            );
-          }
-
-          // ── SLIDE 14: LINHA MASTER ──
-          if (slide.type === "master") {
-            const specsMaster = [
-              { title: "Ferragens Blum", desc: "Top de linha mundial com fechamento ultra-suave." },
-              { title: "MDF 18 mm", desc: "Corpo e caixaria reforçados de alta densidade." },
-              { title: "Pré-montagem na Fábrica", desc: "Ajustes milimétricos testados antes do envio." },
-              { title: "Controle de Qualidade Total", desc: "Inspeção rigorosa em 100% das peças." },
-              { title: "Seguro de Execução", desc: "Segurança completa no transporte e instalação." },
-              { title: "Preparação Completa", desc: "Proteção total com salva-piso e limpeza pós-obra." },
-              { title: "ART do Responsável Técnico", desc: "Responsabilidade técnica de engenharia e arquitetura." },
-              { title: "Garantia Master de 5 Anos", desc: "Assistência prioritária e suporte dedicado." },
-            ];
-
-            return (
-              <section key={slide.id} id={slide.id} className="slide-deck-item">
-                <div className="slide-meta-header">
-                  <span className="slide-number-badge">14</span>
-                  <span className="slide-title-label">Especificação — Linha Master</span>
-                </div>
-
-                <div className="slide-canvas slide-editorial-light">
-                  <div className="slide-top-bar">
-                    <span className="top-bar-category">ESPECIFICAÇÕES TÉCNICAS SUPERIORES</span>
-                    <img src="/imagens-explan/Explan.png" alt="Explan" className="top-bar-logo" />
-                  </div>
-
-                  <div className="specs-layout-wrapper">
-                    <div className="specs-header-box master">
-                      <span className="specs-badge gold">ALTA PERFORMANCE</span>
-                      <h2 className="specs-main-title">Linha Master</h2>
-                      <p className="specs-subtitle">
-                        Uma especificação superior para projetos que exigem mais desempenho e controle.
-                      </p>
-                    </div>
-
-                    <div className="specs-grid-container">
-                      {specsMaster.map((spec, i) => (
-                        <div key={i} className="spec-card-item master">
-                          <div className="spec-card-dot gold" />
-                          <div className="spec-card-text">
-                            <span className="spec-card-title">{spec.title}</span>
-                            <span className="spec-card-desc">{spec.desc}</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="slide-bottom-bar">
-                    <span className="footer-brand-text">EXPLAN MÓVEIS PLANEJADOS — LINHA MASTER</span>
-                    <span className="footer-page-indicator">14</span>
-                  </div>
-                </div>
-              </section>
-            );
-          }
-
-          // ── SLIDE 15: FORMA DE PAGAMENTO ──
-          if (slide.type === "pagamento") {
-            const etapasPagamento = [
-              { num: "1", title: "NA ASSINATURA DO CONTRATO", defaultPct: "30%" },
-              { num: "2", title: "APÓS A APROVAÇÃO DO CADERNO TÉCNICO", defaultPct: "20%" },
-              { num: "3", title: "NO INÍCIO DA FABRICAÇÃO", defaultPct: "20%" },
-              { num: "4", title: "DURANTE A EXECUÇÃO", defaultPct: "10%" },
-              { num: "5", title: "NO INÍCIO DA INSTALAÇÃO", defaultPct: "10%" },
-              { num: "6", title: "APÓS A ENTREGA E APROVAÇÃO FINAL", defaultPct: "10%" },
-            ];
-
-            return (
-              <section key={slide.id} id={slide.id} className="slide-deck-item">
-                <div className="slide-meta-header">
-                  <span className="slide-number-badge">15</span>
-                  <span className="slide-title-label">Forma de Pagamento</span>
-                </div>
-
-                <div className="slide-canvas slide-editorial-light">
-                  <div className="slide-top-bar">
-                    <span className="top-bar-category">CONDIÇÕES COMERCIAIS</span>
-                    <img src="/imagens-explan/Explan.png" alt="Explan" className="top-bar-logo" />
-                  </div>
-
-                  <div className="pagamento-layout-wrap">
-                    <div className="pagamento-header-box">
-                      <h2 className="pagamento-main-title">Forma de Pagamento</h2>
-                      <p className="pagamento-sub-desc">
-                        O investimento é dividido em seis etapas, acompanhando o avanço do projeto e da execução.
-                      </p>
-                    </div>
-
-                    <div className="pagamento-steps-list">
-                      {etapasPagamento.map((p) => (
-                        <div key={p.num} className="pagamento-step-card">
-                          <div className="pag-num-badge">{p.num}</div>
-                          <div className="pag-info-block">
-                            <span
-                              className="pag-pct-editable"
-                              contentEditable
-                              suppressContentEditableWarning
-                            >
-                              {p.defaultPct}
-                            </span>
-                            <span className="pag-title-text">{p.title}</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="slide-bottom-bar">
-                    <span className="footer-brand-text">Percentuais definidos conforme condições comerciais do projeto.</span>
-                    <span className="footer-page-indicator">15</span>
-                  </div>
-                </div>
-              </section>
-            );
-          }
-
-          // ── SLIDE 16: CONTATO ──
-          if (slide.type === "contato") {
-            return (
-              <section key={slide.id} id={slide.id} className="slide-deck-item">
-                <div className="slide-meta-header">
-                  <span className="slide-number-badge">16</span>
-                  <span className="slide-title-label">Contato & Canais</span>
-                </div>
-
-                <div className="slide-canvas slide-editorial-light">
-                  <div className="slide-top-bar">
-                    <span className="top-bar-category">EXPLAN MÓVEIS PLANEJADOS</span>
-                    <img src="/imagens-explan/Explan.png" alt="Explan" className="top-bar-logo" />
-                  </div>
-
-                  <div className="contato-split-layout">
-                    <div className="contato-visual-box" id={`zone-${slide.id}`}>
-                      <div className="drag-helper-badge">Arraste para ajustar</div>
-                    </div>
-
-                    <div className="contato-info-box">
-                      <div className="contato-manifesto">
-                        <h2 className="manifesto-headline">
-                          Projetos pensados para além do agora.
-                        </h2>
-                        <p className="manifesto-body">
-                          A Explan conduz cada escolha com clareza, precisão e atenção aos detalhes, transformando ambientes em espaços que fazem sentido para a vida.
-                        </p>
-                      </div>
-
-                      <div className="contato-channels-list">
-                        <div className="channel-item">
-                          <span className="channel-label">Empresa</span>
-                          <span className="channel-value">Explan | Móveis Planejados</span>
-                        </div>
-                        <div className="channel-item">
-                          <span className="channel-label">Localização</span>
-                          <span className="channel-value">Goiânia | GO</span>
-                        </div>
-                        <div className="channel-item">
-                          <span className="channel-label">Atendimento</span>
-                          <span className="channel-value">(62) 99999-0000</span>
-                        </div>
-                        <div className="channel-item">
-                          <span className="channel-label">Website</span>
-                          <span className="channel-value">explanmoveisplanejados.com.br</span>
+                        <div className="agradece-photo-side">
+                          <img src="/imagens-ambientes/pdf-cozinha.jpg" alt="Explan Entrega" />
                         </div>
                       </div>
-                    </div>
-                  </div>
+                    )}
 
-                  <div className="slide-bottom-bar">
-                    <span className="footer-brand-text">GOIÂNIA — GOIÁS</span>
-                    <span className="footer-page-indicator">16</span>
-                  </div>
-                </div>
-              </section>
-            );
-          }
-
-          // ── SLIDE 17: AGRADECIMENTO FINAL ──
-          if (slide.type === "agradecimento") {
-            return (
-              <section key={slide.id} id={slide.id} className="slide-deck-item">
-                <div className="slide-meta-header">
-                  <span className="slide-number-badge">17</span>
-                  <span className="slide-title-label">Agradecimento Final</span>
-                </div>
-
-                <div className="slide-canvas slide-editorial-light">
-                  <div className="agradecimento-grid-layout">
-                    <div className="agradecimento-text-column">
-                      <div className="thanks-header">
-                        <h2 className="thanks-big-title">OBRIGADO!</h2>
+                    {/* SLIDE EM BRANCO */}
+                    {slide.type === "blank" && (
+                      <div className="studio-slide slide-cream-theme blank-layout">
+                        <div className="slide-header-bar">
+                          <span className="header-subtitle">EXPLAN MÓVEIS PLANEJADOS</span>
+                          <span className="header-logo-mini">explan</span>
+                        </div>
+                        <div className="blank-body">
+                          <input
+                            type="text"
+                            defaultValue={slide.customTitle}
+                            className="blank-title-input"
+                            placeholder="Título do Slide"
+                          />
+                          <textarea
+                            defaultValue={slide.customText}
+                            className="blank-text-area"
+                            placeholder="Insira o texto descritivo..."
+                          />
+                        </div>
+                        <div className="slide-footer-bar">
+                          <span>EXPLAN MÓVEIS PLANEJADOS</span>
+                        </div>
                       </div>
-
-                      <div className="thanks-message-body">
-                        <p className="thanks-lead">
-                          Agradecemos a confiança em nosso trabalho.
-                        </p>
-                        <p className="thanks-p">
-                          Estamos à disposição para conduzir cada etapa do seu projeto com clareza, cuidado e transparência.
-                        </p>
-                        <p className="thanks-p">
-                          Esperamos em breve transformar suas escolhas em um ambiente pensado para além do agora.
-                        </p>
-                      </div>
-
-                      <div className="thanks-signature-block">
-                        <span className="sig-corp">ATENCIOSAMENTE, EQUIPE EXPLAN</span>
-                        <span className="sig-sub">QUALIDADE, TRANSPARÊNCIA E EXCELÊNCIA NA EXECUÇÃO</span>
-                        <span className="sig-date">{dataOrcamento} | GOIÂNIA - GO</span>
-                      </div>
-                    </div>
-
-                    <div className="agradecimento-photo-column" id={`zone-${slide.id}`}>
-                      <div className="drag-helper-badge">Arraste para ajustar foto final</div>
-                    </div>
+                    )}
                   </div>
-
-                  <div className="slide-bottom-bar">
-                    <span className="footer-brand-text">EXPLAN MÓVEIS PLANEJADOS</span>
-                    <span className="footer-page-indicator">17</span>
-                  </div>
-                </div>
-              </section>
-            );
-          }
-
-          return null;
+                )}
+              </div>
+            </section>
+          );
         })}
       </main>
 
-      <style jsx>{styles}</style>
+      {/* ── ESTILOS CSS EMBUTIDOS DE ALTA PRECISÃO ── */}
+      <style jsx global>{`
+        .apresentacao-root {
+          background-color: #12130e;
+          min-height: 100vh;
+          font-family: 'Archivo', sans-serif;
+          color: #212121;
+          padding-bottom: 60px;
+        }
+
+        /* TOOLBAR */
+        .apresentacao-toolbar {
+          position: sticky;
+          top: 0;
+          z-index: 1000;
+          background: rgba(30, 31, 22, 0.95);
+          backdrop-filter: blur(12px);
+          border-bottom: 1px solid rgba(235, 230, 221, 0.12);
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 10px 28px;
+          color: #ebe6dd;
+        }
+        .toolbar-left {
+          display: flex;
+          align-items: center;
+          gap: 20px;
+        }
+        .toolbar-brand .brand-title {
+          font-weight: 800;
+          font-size: 17px;
+          letter-spacing: 0.12em;
+          color: #ebe6dd;
+          display: block;
+        }
+        .toolbar-brand .brand-subtitle {
+          font-size: 11px;
+          color: rgba(235, 230, 221, 0.6);
+          letter-spacing: 0.05em;
+        }
+        .view-mode-toggle {
+          display: flex;
+          background: rgba(0, 0, 0, 0.4);
+          border: 1px solid rgba(235, 230, 221, 0.15);
+          border-radius: 6px;
+          padding: 2px;
+          gap: 2px;
+        }
+        .mode-btn {
+          border: none;
+          background: transparent;
+          color: rgba(235, 230, 221, 0.7);
+          font-size: 12px;
+          font-weight: 600;
+          padding: 6px 14px;
+          border-radius: 4px;
+          cursor: pointer;
+          transition: all 0.2s ease;
+        }
+        .mode-btn.active {
+          background: #6b8e5e;
+          color: #ffffff;
+          box-shadow: 0 2px 8px rgba(107, 142, 94, 0.4);
+        }
+        .quick-jump {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 12px;
+          color: rgba(235, 230, 221, 0.8);
+        }
+        .quick-jump select {
+          background: #2b2c1f;
+          color: #ebe6dd;
+          border: 1px solid rgba(235, 230, 221, 0.2);
+          border-radius: 4px;
+          padding: 6px 12px;
+          font-size: 12px;
+          cursor: pointer;
+          outline: none;
+        }
+        .toolbar-right {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+        .btn-toolbar {
+          border: none;
+          padding: 7px 16px;
+          font-size: 12px;
+          font-weight: 600;
+          border-radius: 5px;
+          cursor: pointer;
+          text-decoration: none;
+          transition: all 0.2s ease;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+        }
+        .btn-primary {
+          background: #6b8e5e;
+          color: #ffffff;
+        }
+        .btn-primary:hover {
+          background: #55724b;
+        }
+        .btn-secondary {
+          background: rgba(235, 230, 221, 0.12);
+          color: #ebe6dd;
+          border: 1px solid rgba(235, 230, 221, 0.2);
+        }
+        .btn-secondary:hover {
+          background: rgba(235, 230, 221, 0.2);
+        }
+        .btn-neutral {
+          background: #ffffff;
+          color: #212121;
+        }
+
+        /* APRESENTACAO CONTAINER */
+        .apresentacao-container {
+          max-width: 1160px;
+          margin: 24px auto;
+          display: flex;
+          flex-direction: column;
+          gap: 40px;
+          padding: 0 16px;
+        }
+        .slide-wrapper {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+        .slide-top-meta {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 0 4px;
+        }
+        .slide-num-pill {
+          background: rgba(235, 230, 221, 0.15);
+          color: #ebe6dd;
+          font-size: 11px;
+          font-weight: 700;
+          padding: 3px 8px;
+          border-radius: 4px;
+        }
+        .slide-title-tag {
+          font-size: 13px;
+          font-weight: 600;
+          color: rgba(235, 230, 221, 0.85);
+        }
+        .slide-action-btn {
+          margin-left: auto;
+          background: rgba(235, 230, 221, 0.1);
+          color: rgba(235, 230, 221, 0.9);
+          border: 1px solid rgba(235, 230, 221, 0.2);
+          font-size: 11px;
+          padding: 4px 10px;
+          border-radius: 4px;
+          cursor: pointer;
+        }
+        .slide-action-btn.btn-danger {
+          background: rgba(192, 57, 43, 0.3);
+          border-color: #c0392b;
+          color: #ff9999;
+        }
+
+        /* SLIDE BOX 16:9 */
+        .slide-box {
+          position: relative;
+          width: 100%;
+          aspect-ratio: 16 / 9;
+          background: #ebe6dd;
+          border-radius: 8px;
+          overflow: hidden;
+          box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+        }
+
+        /* MODO VETORIAL */
+        .slide-vector-container {
+          position: relative;
+          width: 100%;
+          height: 100%;
+          overflow: hidden;
+        }
+        .slide-vector-art {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          display: block;
+          user-select: none;
+          pointer-events: none;
+        }
+        .vector-overlay {
+          position: absolute;
+          inset: 0;
+          pointer-events: auto;
+        }
+        .cover-overlay {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: flex-end;
+          padding-bottom: 7.8%;
+          pointer-events: none;
+        }
+        .cover-client-box-dynamic {
+          margin-bottom: 2.2%;
+          background: rgba(0, 0, 0, 0.2);
+          border: 1px solid rgba(235, 230, 221, 0.4);
+          padding: 8px 32px;
+          border-radius: 6px;
+          backdrop-filter: blur(6px);
+        }
+        .client-text-dynamic {
+          color: #ffffff;
+          font-size: clamp(14px, 1.4vw, 20px);
+          font-weight: 700;
+          letter-spacing: 0.15em;
+        }
+        .cover-date-dynamic {
+          color: rgba(235, 230, 221, 0.7);
+          font-size: clamp(10px, 0.9vw, 13px);
+          letter-spacing: 0.2em;
+          font-weight: 600;
+        }
+
+        /* OVERLAYS ESPECÍFICOS */
+        .ambientes-overlay {
+          position: absolute;
+          top: 25%;
+          left: 8%;
+          width: 40%;
+          height: 60%;
+        }
+        .ambientes-dynamic-title {
+          font-size: 14px;
+          font-weight: 700;
+          color: #41422f;
+          margin-bottom: 12px;
+          letter-spacing: 0.05em;
+        }
+        .ambientes-dynamic-list {
+          list-style: none;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          font-size: 12px;
+          color: #2e2f21;
+        }
+        .item-bullet {
+          color: #9f7a55;
+          margin-right: 6px;
+        }
+        .item-sub {
+          color: #666;
+          font-size: 11px;
+        }
+
+        .investimento-overlay {
+          position: absolute;
+          top: 28%;
+          left: 8%;
+          right: 8%;
+          bottom: 15%;
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+        }
+        .inv-dynamic-table {
+          width: 58%;
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+        .inv-dynamic-row {
+          display: flex;
+          align-items: baseline;
+          font-size: 13px;
+          color: #212121;
+        }
+        .inv-dynamic-name {
+          font-weight: 600;
+        }
+        .inv-dynamic-dots {
+          flex: 1;
+          border-bottom: 1px dotted rgba(0, 0, 0, 0.3);
+          margin: 0 10px;
+        }
+        .inv-dynamic-val {
+          font-weight: 700;
+          color: #9f7a55;
+        }
+        .inv-dynamic-total-card {
+          width: 36%;
+          background: #41422f;
+          color: #ffffff;
+          padding: 24px;
+          border-radius: 8px;
+          box-shadow: 0 8px 24px rgba(65, 66, 47, 0.3);
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+        }
+        .inv-total-label {
+          font-size: 11px;
+          letter-spacing: 0.12em;
+          color: rgba(235, 230, 221, 0.7);
+        }
+        .inv-total-value {
+          font-size: 24px;
+          font-weight: 800;
+          color: #e5b984;
+        }
+
+        /* MODO STUDIO */
+        .slide-studio-container {
+          width: 100%;
+          height: 100%;
+          position: relative;
+        }
+        .studio-slide {
+          width: 100%;
+          height: 100%;
+          position: relative;
+          display: flex;
+          flex-direction: column;
+        }
+        .slide-cream-theme {
+          background-color: #ebe6dd;
+          color: #212121;
+        }
+        .slide-dark-theme {
+          background-color: #2e2f21;
+          color: #ebe6dd;
+        }
+        .slide-cover-theme {
+          background-size: cover;
+          background-position: center;
+          position: relative;
+        }
+        .cover-overlay-gradient {
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(
+            180deg,
+            rgba(20, 21, 15, 0.4) 0%,
+            rgba(20, 21, 15, 0.75) 60%,
+            rgba(20, 21, 15, 0.92) 100%
+          );
+        }
+        .cover-content {
+          position: relative;
+          z-index: 10;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          height: 100%;
+          padding: 40px;
+          text-align: center;
+        }
+        .mobile-pill-badge {
+          background: rgba(255, 255, 255, 0.15);
+          border: 1px solid rgba(255, 255, 255, 0.3);
+          color: #ffffff;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          padding: 6px 18px;
+          border-radius: 20px;
+          margin-bottom: 24px;
+          backdrop-filter: blur(6px);
+        }
+        .cover-logo-img {
+          height: 48px;
+          object-fit: contain;
+          margin-bottom: 20px;
+          filter: brightness(0) invert(1);
+        }
+        .cover-logo-fallback {
+          font-size: 38px;
+          font-weight: 800;
+          letter-spacing: 0.15em;
+          color: #ffffff;
+          margin-bottom: 12px;
+        }
+        .cover-divider-tag {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          margin-bottom: 14px;
+        }
+        .cover-divider-tag .divider-line {
+          width: 40px;
+          height: 1px;
+          background: #9f7a55;
+        }
+        .cover-divider-tag .divider-text {
+          font-size: 12px;
+          letter-spacing: 0.25em;
+          color: #e5b984;
+          font-weight: 600;
+        }
+        .cover-main-title {
+          font-size: clamp(20px, 2.8vw, 36px);
+          font-weight: 800;
+          letter-spacing: 0.12em;
+          color: #ffffff;
+          margin-bottom: 28px;
+        }
+        .cover-client-box {
+          border: 1px solid rgba(235, 230, 221, 0.4);
+          background: rgba(0, 0, 0, 0.3);
+          padding: 10px 32px;
+          border-radius: 6px;
+          color: #ffffff;
+          font-weight: 700;
+          letter-spacing: 0.15em;
+          font-size: 15px;
+          margin-bottom: 20px;
+        }
+        .cover-date-footer {
+          font-size: 12px;
+          letter-spacing: 0.18em;
+          color: rgba(235, 230, 221, 0.6);
+        }
+
+        /* HEADER E FOOTER BARS */
+        .slide-header-bar {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 24px 44px 12px 44px;
+          border-bottom: 1px solid rgba(65, 66, 47, 0.1);
+        }
+        .slide-header-bar.dark {
+          border-bottom-color: rgba(235, 230, 221, 0.15);
+        }
+        .header-subtitle {
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.15em;
+          color: #9f7a55;
+        }
+        .slide-header-bar.dark .header-subtitle {
+          color: #e5b984;
+        }
+        .header-logo-mini {
+          font-size: 18px;
+          font-weight: 800;
+          letter-spacing: 0.1em;
+          color: #41422f;
+        }
+        .slide-header-bar.dark .header-logo-mini {
+          color: #ebe6dd;
+        }
+        .slide-footer-bar {
+          margin-top: auto;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 14px 44px 20px 44px;
+          font-size: 10px;
+          letter-spacing: 0.12em;
+          color: rgba(65, 66, 47, 0.6);
+          border-top: 1px solid rgba(65, 66, 47, 0.08);
+        }
+        .slide-footer-bar.dark {
+          color: rgba(235, 230, 221, 0.5);
+          border-top-color: rgba(235, 230, 221, 0.1);
+        }
+
+        /* SUMÁRIO */
+        .sumario-body {
+          padding: 30px 44px;
+          flex: 1;
+        }
+        .sumario-title {
+          font-size: 26px;
+          font-weight: 800;
+          letter-spacing: 0.08em;
+          color: #212121;
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: 28px;
+        }
+        .gold-bar {
+          width: 4px;
+          height: 24px;
+          background: #9f7a55;
+          display: inline-block;
+        }
+        .sumario-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 40px;
+        }
+        .sumario-col {
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+        }
+        .sumario-item {
+          display: flex;
+          align-items: baseline;
+          font-size: 12px;
+          color: #333;
+          font-weight: 600;
+          letter-spacing: 0.05em;
+        }
+        .sumario-item .item-dots {
+          flex: 1;
+          border-bottom: 1px dotted rgba(0, 0, 0, 0.25);
+          margin: 0 8px;
+        }
+        .sumario-item .item-page {
+          font-weight: 700;
+          color: #9f7a55;
+        }
+
+        /* QUEM SOMOS */
+        .quemsomos-body {
+          padding: 30px 44px;
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+        }
+        .quemsomos-quote {
+          font-size: 22px;
+          font-weight: 700;
+          color: #ffffff;
+          letter-spacing: 0.04em;
+          line-height: 1.4;
+          margin-bottom: 28px;
+        }
+        .quemsomos-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 18px;
+        }
+        .qs-card {
+          background: rgba(0, 0, 0, 0.25);
+          border: 1px solid rgba(235, 230, 221, 0.12);
+          border-radius: 6px;
+          padding: 16px 20px;
+        }
+        .qs-card h3 {
+          font-size: 12px;
+          font-weight: 700;
+          letter-spacing: 0.12em;
+          color: #e5b984;
+          margin-bottom: 6px;
+        }
+        .qs-card p {
+          font-size: 12px;
+          line-height: 1.5;
+          color: rgba(235, 230, 221, 0.85);
+        }
+
+        /* ESCOPO & AMBIENTES */
+        .escopo-body {
+          padding: 30px 44px;
+          flex: 1;
+        }
+        .escopo-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 28px;
+          height: 100%;
+        }
+        .escopo-card {
+          background: #ffffff;
+          border-radius: 8px;
+          padding: 24px;
+          box-shadow: 0 4px 16px rgba(65, 66, 47, 0.06);
+        }
+        .escopo-card h3 {
+          font-size: 16px;
+          font-weight: 700;
+          color: #41422f;
+          margin-bottom: 16px;
+          border-bottom: 2px solid #6b8e5e;
+          padding-bottom: 8px;
+        }
+        .escopo-card ul {
+          list-style: none;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          font-size: 13px;
+          color: #444;
+        }
+
+        /* SPLIT DESCRIÇÃO */
+        .split-desc-body {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 28px;
+          padding: 24px 44px;
+          flex: 1;
+        }
+        .desc-text-col {
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+          font-size: 13px;
+          line-height: 1.6;
+          color: #333;
+          justify-content: center;
+        }
+        .photo-zone {
+          position: relative;
+          background: #d8d4cc;
+          border-radius: 6px;
+          overflow: hidden;
+          cursor: grab;
+        }
+        .photo-zone:active {
+          cursor: grabbing;
+        }
+        .slide-photo {
+          position: absolute;
+          top: 0;
+          left: 0;
+          user-select: none;
+          max-width: none;
+        }
+        .photo-actions {
+          position: absolute;
+          bottom: 12px;
+          right: 12px;
+          z-index: 20;
+        }
+        .photo-btn {
+          background: rgba(30, 31, 22, 0.85);
+          color: #ffffff;
+          border: 1px solid rgba(255, 255, 255, 0.3);
+          font-size: 11px;
+          font-weight: 600;
+          padding: 6px 14px;
+          border-radius: 4px;
+          cursor: pointer;
+          backdrop-filter: blur(4px);
+        }
+
+        /* ETAPAS DA EXECUÇÃO */
+        .etapas-body {
+          padding: 24px 44px;
+          flex: 1;
+        }
+        .etapas-title {
+          font-size: 20px;
+          font-weight: 800;
+          letter-spacing: 0.1em;
+          color: #41422f;
+          margin-bottom: 20px;
+        }
+        .etapas-grid-7 {
+          display: grid;
+          grid-template-columns: repeat(7, 1fr);
+          gap: 10px;
+        }
+        .etapa-card {
+          background: #ffffff;
+          border-radius: 6px;
+          padding: 14px 10px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        .etapa-num {
+          width: 32px;
+          height: 32px;
+          background: #9f7a55;
+          color: #ffffff;
+          font-weight: 800;
+          font-size: 12px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-bottom: 10px;
+        }
+        .etapa-h {
+          font-size: 11px;
+          font-weight: 700;
+          color: #212121;
+          margin-bottom: 6px;
+        }
+        .etapa-d {
+          font-size: 9.5px;
+          line-height: 1.35;
+          color: #666;
+        }
+
+        /* RENDERS POR AMBIENTE */
+        .render-layout {
+          display: flex;
+          flex-direction: column;
+        }
+        .render-viewport {
+          flex: 1;
+          margin: 0 44px 12px 44px;
+        }
+        .render-caption-bar {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 0 44px 16px 44px;
+          font-size: 11px;
+          letter-spacing: 0.1em;
+        }
+        .caption-ambient {
+          font-weight: 800;
+          color: #41422f;
+        }
+        .caption-brand {
+          color: #9f7a55;
+          font-weight: 600;
+        }
+
+        /* INVESTIMENTO */
+        .inv-body {
+          padding: 30px 44px;
+          flex: 1;
+        }
+        .inv-title {
+          font-size: 24px;
+          font-weight: 800;
+          color: #41422f;
+          letter-spacing: 0.08em;
+          margin-bottom: 24px;
+        }
+        .inv-table-wrap {
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+          margin-bottom: 28px;
+        }
+        .inv-row {
+          display: flex;
+          align-items: baseline;
+          font-size: 13px;
+        }
+        .inv-row-name {
+          font-weight: 600;
+        }
+        .inv-row-dots {
+          flex: 1;
+          border-bottom: 1px dotted rgba(0, 0, 0, 0.2);
+          margin: 0 10px;
+        }
+        .inv-row-price {
+          font-weight: 700;
+          color: #9f7a55;
+        }
+        .inv-total-box {
+          background: #41422f;
+          color: #ffffff;
+          padding: 20px 28px;
+          border-radius: 8px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+        .total-label {
+          font-size: 13px;
+          letter-spacing: 0.1em;
+          font-weight: 700;
+        }
+        .total-val {
+          font-size: 24px;
+          font-weight: 800;
+          color: #e5b984;
+        }
+
+        /* SPECS LINHA PREMIUM / MASTER */
+        .specs-body {
+          padding: 24px 44px;
+          flex: 1;
+        }
+        .specs-body h2 {
+          font-size: 24px;
+          font-weight: 800;
+          color: #41422f;
+          letter-spacing: 0.08em;
+        }
+        .specs-sub {
+          font-size: 13px;
+          color: #666;
+          margin-bottom: 20px;
+        }
+        .specs-grid-8 {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 14px;
+        }
+        .spec-card {
+          background: #ffffff;
+          border-radius: 6px;
+          padding: 16px;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          font-size: 12px;
+          font-weight: 600;
+          color: #333;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        .spec-icon {
+          color: #9f7a55;
+          font-size: 16px;
+        }
+        .spec-card.master .spec-icon {
+          color: #6b8e5e;
+        }
+
+        /* FORMA DE PAGAMENTO */
+        .pag-body {
+          padding: 24px 44px;
+          flex: 1;
+        }
+        .pag-body h2 {
+          font-size: 24px;
+          font-weight: 800;
+          color: #41422f;
+          letter-spacing: 0.08em;
+        }
+        .pag-sub {
+          font-size: 13px;
+          color: #666;
+          margin-bottom: 24px;
+        }
+        .pag-milestones-6 {
+          display: grid;
+          grid-template-columns: repeat(6, 1fr);
+          gap: 12px;
+        }
+        .pag-card {
+          background: #ffffff;
+          border-radius: 6px;
+          padding: 16px 12px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+        }
+        .pag-num {
+          width: 36px;
+          height: 36px;
+          background: #41422f;
+          color: #e5b984;
+          font-weight: 800;
+          font-size: 14px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-bottom: 12px;
+        }
+        .pag-t {
+          font-size: 11px;
+          font-weight: 700;
+          color: #212121;
+          margin-bottom: 6px;
+        }
+        .pag-d {
+          font-size: 9.5px;
+          line-height: 1.35;
+          color: #666;
+        }
+
+        /* CONTATO & AGRADECIMENTO */
+        .split-contato-layout,
+        .split-agradece-layout {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          height: 100%;
+        }
+        .contato-photo-side img,
+        .agradece-photo-side img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+        .contato-info-side,
+        .agradece-info-side {
+          padding: 44px;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+        }
+        .manifesto-box p {
+          font-size: 14px;
+          line-height: 1.6;
+          color: #41422f;
+          font-style: italic;
+          margin-bottom: 30px;
+        }
+        .contato-details h3 {
+          font-size: 16px;
+          font-weight: 800;
+          color: #41422f;
+          margin-bottom: 8px;
+        }
+        .contato-details p {
+          font-size: 12px;
+          color: #555;
+          line-height: 1.5;
+        }
+        .contato-phone {
+          font-weight: 700;
+          color: #6b8e5e !important;
+          margin-top: 8px;
+        }
+        .agradece-title {
+          font-size: 32px;
+          font-weight: 800;
+          letter-spacing: 0.1em;
+          color: #ffffff;
+          margin-bottom: 16px;
+        }
+        .agradece-text {
+          font-size: 13px;
+          line-height: 1.6;
+          color: rgba(235, 230, 221, 0.9);
+          margin-bottom: 14px;
+        }
+        .agradece-sub {
+          font-size: 12px;
+          line-height: 1.5;
+          color: rgba(235, 230, 221, 0.7);
+          margin-bottom: 28px;
+        }
+        .agradece-signature strong {
+          display: block;
+          font-size: 12px;
+          letter-spacing: 0.1em;
+          color: #e5b984;
+          margin-bottom: 4px;
+        }
+        .agradece-signature span {
+          font-size: 10px;
+          letter-spacing: 0.08em;
+          color: rgba(235, 230, 221, 0.6);
+        }
+
+        /* SLIDE EM BRANCO */
+        .blank-body {
+          padding: 40px;
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+        }
+        .blank-title-input {
+          font-size: 22px;
+          font-weight: 800;
+          color: #41422f;
+          background: transparent;
+          border: none;
+          border-bottom: 2px solid #9f7a55;
+          padding: 6px 0;
+          outline: none;
+        }
+        .blank-text-area {
+          flex: 1;
+          font-size: 14px;
+          line-height: 1.6;
+          color: #333;
+          background: rgba(255, 255, 255, 0.6);
+          border: 1px solid rgba(0, 0, 0, 0.1);
+          border-radius: 6px;
+          padding: 16px;
+          resize: none;
+          outline: none;
+        }
+
+        /* ESTILOS DE IMPRESSÃO / EXPORTAÇÃO PDF */
+        @media print {
+          .no-print {
+            display: none !important;
+          }
+          body,
+          .apresentacao-root {
+            background: #ffffff !important;
+            padding: 0 !important;
+            margin: 0 !important;
+          }
+          .apresentacao-container {
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            gap: 0 !important;
+          }
+          .slide-wrapper {
+            page-break-after: always !important;
+            break-after: page !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            margin: 0 !important;
+            padding: 0 !important;
+          }
+          .slide-box {
+            width: 100vw !important;
+            height: 100vh !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+          }
+        }
+        @page {
+          size: 1440px 810px landscape;
+          margin: 0;
+        }
+      `}</style>
     </div>
   );
 }
-
-// ── ESTILOS COMPLETOS DO TEMPLATE DE APRESENTAÇÃO ──
-const styles = `
-  /* ── VARIÁVEIS DO DESIGN SYSTEM EXPLAN & PDF ── */
-  :root {
-    --olive: #41422F;
-    --olive-dark: #2E2F21;
-    --olive-black: #1F2018;
-    --cream: #EBE6DD;
-    --cream-light: #F5F2ED;
-    --cream-dark: #D8D4CC;
-    --green: #6B8E5E;
-    --gold: #9F7A55;
-    --gold-light: #B8936D;
-    --text: #212121;
-    --text-muted: #797068;
-    --border: rgba(65, 66, 47, 0.14);
-    --font-archivo: 'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  }
-
-  /* ── LAYOUT GLOBAL ── */
-  .apresentacao-root {
-    background: #1e1e1e;
-    min-height: 100vh;
-    font-family: var(--font-archivo);
-    color: var(--text);
-  }
-
-  /* ── TOOLBAR SUPERIOR ── */
-  .top-toolbar {
-    background: var(--olive-dark);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-  }
-  .toolbar-container {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 12px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-  }
-  .brand-group {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-  .brand-logo {
-    height: 32px;
-    object-fit: contain;
-    filter: brightness(0) invert(1);
-  }
-  .brand-divider {
-    width: 1px;
-    height: 24px;
-    background: rgba(255, 255, 255, 0.2);
-  }
-  .brand-titles {
-    display: flex;
-    flex-direction: column;
-  }
-  .brand-name {
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    color: #fff;
-  }
-  .page-subtitle {
-    font-size: 11px;
-    color: var(--cream-dark);
-    letter-spacing: 0.04em;
-  }
-
-  .slide-selector {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .selector-label {
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.6);
-  }
-  .select-slide-dropdown {
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: #fff;
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-family: inherit;
-    cursor: pointer;
-  }
-  .select-slide-dropdown option {
-    background: var(--olive-dark);
-    color: #fff;
-  }
-
-  .toolbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .btn-tool {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 16px;
-    border-radius: 50px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    border: none;
-    transition: all 0.2s ease;
-    text-decoration: none;
-  }
-  .btn-outline {
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--cream-light);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-  }
-  .btn-outline:hover {
-    background: rgba(255, 255, 255, 0.2);
-  }
-  .btn-primary {
-    background: var(--green);
-    color: #fff;
-  }
-  .btn-primary:hover {
-    background: #5a7b4f;
-  }
-  .btn-secondary {
-    background: #fff;
-    color: var(--olive-dark);
-  }
-  .btn-secondary:hover {
-    background: var(--cream-light);
-  }
-
-  /* ── DECK CONTAINER DOS SLIDES ── */
-  .deck-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 40px 20px 80px;
-    display: flex;
-    flex-direction: column;
-    gap: 48px;
-    align-items: center;
-  }
-
-  .slide-deck-item {
-    width: 100%;
-    max-width: 1120px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .slide-meta-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 4px;
-  }
-  .slide-number-badge {
-    background: rgba(255, 255, 255, 0.15);
-    color: var(--cream-light);
-    font-size: 11px;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 4px;
-    letter-spacing: 0.05em;
-  }
-  .slide-title-label {
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    flex: 1;
-    margin-left: 10px;
-  }
-  .slide-controls {
-    display: flex;
-    gap: 8px;
-  }
-  .btn-slide-action {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: rgba(255, 255, 255, 0.85);
-    font-size: 11px;
-    font-weight: 600;
-    padding: 4px 12px;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-  .btn-slide-action:hover {
-    background: rgba(255, 255, 255, 0.25);
-    color: #fff;
-  }
-  .btn-add-extra {
-    background: rgba(107, 142, 94, 0.3);
-    border-color: var(--green);
-    color: #a4d197;
-  }
-  .btn-add-extra:hover {
-    background: var(--green);
-    color: #fff;
-  }
-  .btn-danger {
-    background: rgba(192, 57, 43, 0.2);
-    border-color: rgba(192, 57, 43, 0.5);
-    color: #ff9999;
-  }
-  .btn-danger:hover {
-    background: #c0392b;
-    color: #fff;
-  }
-
-  /* ── CANVAS DO SLIDE (16:9 WIDESCREEN) ── */
-  .slide-canvas {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    background: #fff;
-    border-radius: 6px;
-    overflow: hidden;
-    position: relative;
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-
-  /* ── BARRAS PADRÃO DO SLIDE (TOP & BOTTOM) ── */
-  .slide-top-bar {
-    padding: 16px 28px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid rgba(65, 66, 47, 0.08);
-    background: #fff;
-    z-index: 10;
-  }
-  .slide-top-bar.dark-mode {
-    background: var(--olive-dark);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  }
-  .top-bar-category {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    color: var(--gold);
-    text-transform: uppercase;
-  }
-  .slide-top-bar.dark-mode .top-bar-category {
-    color: var(--cream-dark);
-  }
-  .top-bar-logo {
-    height: 22px;
-    object-fit: contain;
-  }
-  .top-bar-logo.invert {
-    filter: brightness(0) invert(1);
-  }
-
-  .slide-bottom-bar {
-    padding: 12px 28px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-top: 1px solid rgba(65, 66, 47, 0.08);
-    background: var(--cream-light);
-    z-index: 10;
-  }
-  .slide-bottom-bar.dark-mode {
-    background: var(--olive-black);
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-  }
-  .footer-brand-text {
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    color: var(--text-muted);
-    text-transform: uppercase;
-  }
-  .footer-page-indicator {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--gold);
-  }
-
-  /* ── ESTILO SLIDE 1: CAPA ── */
-  .slide-cover-style {
-    background: var(--olive-dark);
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .cover-bg-image {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: 0.45;
-  }
-  .cover-dark-gradient {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, rgba(31,32,24,0.85) 0%, rgba(65,66,47,0.7) 100%);
-    z-index: 1;
-  }
-  .cover-inner-content {
-    position: relative;
-    z-index: 2;
-    text-align: center;
-    color: #fff;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 40px 20px;
-    width: 100%;
-    max-width: 900px;
-  }
-  .mobile-rotate-pill {
-    background: rgba(255, 255, 255, 0.15);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    padding: 6px 18px;
-    border-radius: 50px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    margin-bottom: 24px;
-  }
-  .cover-logo-wrapper {
-    margin-bottom: 20px;
-  }
-  .cover-logo-img {
-    height: 48px;
-    filter: brightness(0) invert(1);
-  }
-  .cover-welcome-track {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 12px;
-  }
-  .line-accent {
-    width: 36px;
-    height: 1px;
-    background: var(--gold-light);
-  }
-  .welcome-text {
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.25em;
-    color: var(--cream-dark);
-  }
-  .cover-main-title {
-    font-size: 32px;
-    font-weight: 300;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    margin-bottom: 24px;
-    line-height: 1.2;
-    color: #fff;
-  }
-  .cover-client-box {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    padding: 10px 28px;
-    border-radius: 4px;
-    margin-bottom: 24px;
-  }
-  .client-name-editable {
-    font-size: 18px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    color: var(--cream-light);
-    outline: none;
-  }
-  .cover-footer-date {
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.6);
-    letter-spacing: 0.15em;
-  }
-
-  /* ── ESTILO SLIDE 2: SUMÁRIO ── */
-  .slide-editorial-light {
-    background: var(--cream-light);
-  }
-  .sumario-content-wrap {
-    padding: 24px 60px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  .editorial-main-title {
-    font-size: 28px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    color: var(--olive-dark);
-    margin-bottom: 28px;
-    border-left: 4px solid var(--gold);
-    padding-left: 14px;
-  }
-  .sumario-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 40px;
-  }
-  .sumario-col {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .sumario-line {
-    display: flex;
-    align-items: baseline;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text);
-  }
-  .sumario-text {
-    white-space: nowrap;
-    letter-spacing: 0.05em;
-  }
-  .sumario-dots {
-    flex: 1;
-    border-bottom: 1px dotted rgba(65, 66, 47, 0.35);
-    margin: 0 8px;
-    min-width: 20px;
-  }
-  .sumario-num {
-    font-weight: 700;
-    color: var(--gold);
-    letter-spacing: 0.05em;
-  }
-
-  /* ── ESTILO SLIDE 3: QUEM SOMOS ── */
-  .slide-dark-luxury {
-    background: var(--olive-dark);
-    color: #fff;
-  }
-  .quemsomos-container {
-    padding: 24px 50px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 28px;
-  }
-  .quemsomos-quote-banner {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-    padding-bottom: 16px;
-  }
-  .quote-text {
-    font-size: 20px;
-    font-weight: 300;
-    letter-spacing: 0.08em;
-    line-height: 1.4;
-    color: var(--cream-light);
-    text-transform: uppercase;
-  }
-  .pillars-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 24px;
-  }
-  .pillar-card {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 18px 22px;
-    border-radius: 6px;
-  }
-  .pillar-tag {
-    display: block;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    color: var(--gold-light);
-    margin-bottom: 8px;
-    text-transform: uppercase;
-  }
-  .pillar-desc {
-    font-size: 13px;
-    line-height: 1.5;
-    color: rgba(255, 255, 255, 0.85);
-    font-weight: 300;
-  }
-
-  /* ── ESTILO SLIDE 4: AMBIENTES CONTEMPLADOS & ESCOPO ── */
-  .escopo-grid-layout {
-    padding: 24px 50px;
-    flex: 1;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 36px;
-  }
-  .escopo-column {
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 22px 26px;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 0 4px 16px rgba(65, 66, 47, 0.05);
-  }
-  .escopo-column.highlight-col {
-    background: #faf8f5;
-    border-color: rgba(107, 142, 94, 0.3);
-  }
-  .escopo-header-box {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 18px;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 12px;
-  }
-  .escopo-icon-circle {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: var(--cream);
-    color: var(--olive);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .escopo-icon-circle.green {
-    background: rgba(107, 142, 94, 0.2);
-    color: var(--green);
-  }
-  .escopo-col-title {
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--olive-dark);
-  }
-  .escopo-items-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    font-size: 13px;
-    color: var(--text);
-  }
-  .escopo-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .bullet-dash {
-    color: var(--gold);
-    font-weight: bold;
-  }
-  .check-mark {
-    color: var(--green);
-    font-weight: bold;
-  }
-
-  /* ── ESTILO SLIDE 5: DESCRIÇÃO DO PROJETO ── */
-  .descricao-split-layout {
-    padding: 20px 40px;
-    flex: 1;
-    display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    gap: 32px;
-    align-items: center;
-  }
-  .descricao-text-side {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .section-mini-tag {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    color: var(--gold);
-  }
-  .descricao-headline {
-    font-size: 22px;
-    font-weight: 700;
-    color: var(--olive-dark);
-    line-height: 1.3;
-  }
-  .descricao-body-editable {
-    font-size: 13px;
-    line-height: 1.6;
-    color: #4a4a4a;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    outline: none;
-  }
-  .descricao-visual-side {
-    height: 100%;
-    min-height: 340px;
-    position: relative;
-    border-radius: 6px;
-    overflow: hidden;
-    background: var(--cream-dark);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
-  }
-  .render-viewport {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-  }
-
-  /* ── ESTILO SLIDE 6: ETAPAS DE EXECUÇÃO ── */
-  .etapas-main-wrap {
-    padding: 16px 40px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-  .etapas-header-box {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 12px;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 10px;
-  }
-  .etapas-title {
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--olive-dark);
-    letter-spacing: 0.08em;
-  }
-  .etapas-pills-flow {
-    display: flex;
-    gap: 6px;
-  }
-  .etapa-flow-step {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    background: #fff;
-    border: 1px solid var(--border);
-    padding: 3px 8px;
-    border-radius: 4px;
-    font-size: 10px;
-  }
-  .step-badge {
-    font-weight: 700;
-    color: var(--gold);
-  }
-  .step-name {
-    font-weight: 500;
-    color: var(--text);
-  }
-  .etapas-cards-list {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
-  .etapa-detail-row {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    background: #fff;
-    border: 1px solid var(--border);
-    padding: 7px 14px;
-    border-radius: 4px;
-  }
-  .etapa-num-circle {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: var(--gold);
-    color: #fff;
-    font-size: 11px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-  .etapa-text-block {
-    font-size: 12px;
-    line-height: 1.4;
-    color: var(--text);
-  }
-  .etapa-block-title {
-    color: var(--olive-dark);
-  }
-  .etapa-block-desc {
-    color: #555;
-  }
-
-  /* ── ESTILO SLIDES DE AMBIENTES (RENDERS) ── */
-  .slide-render-card {
-    background: #000;
-    display: flex;
-    flex-direction: column;
-  }
-  .render-main-zone {
-    flex: 1;
-    position: relative;
-    background: #2a2a2a;
-    overflow: hidden;
-  }
-  .drag-helper-badge {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(4px);
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 10px;
-    padding: 4px 10px;
-    border-radius: 4px;
-    pointer-events: none;
-    z-index: 5;
-  }
-  .slide-room-banner {
-    background: var(--olive-dark);
-    padding: 16px 28px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    color: #fff;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    z-index: 10;
-  }
-  .banner-left {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-  .banner-room-title {
-    font-size: 20px;
-    font-weight: 300;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--cream-light);
-  }
-  .banner-room-sub {
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    color: var(--gold-light);
-  }
-  .banner-right {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-  .banner-brand {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    color: rgba(255, 255, 255, 0.5);
-  }
-  .banner-page-num {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--gold);
-  }
-
-  /* ── ALÇAS DE REDIMENSIONAMENTO (RESIZE HANDLES) ── */
-  .resize-handle {
-    position: absolute;
-    width: 14px;
-    height: 14px;
-    background: var(--green);
-    border: 2px solid #fff;
-    border-radius: 3px;
-    z-index: 20;
-    touch-action: none;
-  }
-  .resize-handle.nw { cursor: nw-resize; }
-  .resize-handle.ne { cursor: ne-resize; }
-  .resize-handle.sw { cursor: sw-resize; }
-  .resize-handle.se { cursor: se-resize; }
-
-  /* ── ESTILO SLIDE 11: INVESTIMENTO ── */
-  .investimento-layout {
-    padding: 20px 48px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-  .investimento-header {
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 10px;
-    margin-bottom: 14px;
-  }
-  .investimento-main-title {
-    font-size: 24px;
-    font-weight: 700;
-    color: var(--olive-dark);
-    letter-spacing: 0.06em;
-  }
-  .investimento-sub-title {
-    font-size: 12px;
-    color: var(--text-muted);
-  }
-  .investimento-split {
-    display: grid;
-    grid-template-columns: 1.4fr 1fr;
-    gap: 32px;
-    align-items: center;
-  }
-  .investimento-list-side {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .investimento-row {
-    background: #fff;
-    border: 1px solid var(--border);
-    padding: 10px 16px;
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .inv-row-info {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .inv-room-name {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--olive-dark);
-  }
-  .inv-room-desc {
-    font-size: 11px;
-    color: #666;
-  }
-  .inv-row-price {
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--gold);
-    letter-spacing: 0.04em;
-  }
-
-  .investimento-card-side {
-    display: flex;
-    justify-content: center;
-  }
-  .total-box-card {
-    background: var(--olive-dark);
-    color: #fff;
-    border-radius: 8px;
-    padding: 28px 24px;
-    text-align: center;
-    width: 100%;
-    box-shadow: 0 8px 30px rgba(46, 47, 33, 0.25);
-  }
-  .total-label-tag {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    color: var(--gold-light);
-    display: block;
-    margin-bottom: 8px;
-  }
-  .total-number-display {
-    font-size: 32px;
-    font-weight: 700;
-    color: #fff;
-    margin-bottom: 12px;
-    letter-spacing: 0.05em;
-  }
-  .total-notes {
-    font-size: 11px;
-    line-height: 1.4;
-    color: rgba(255, 255, 255, 0.7);
-    margin-bottom: 16px;
-  }
-  .total-guarantee-pill {
-    background: rgba(107, 142, 94, 0.3);
-    border: 1px solid var(--green);
-    color: #b3dfa6;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 6px 14px;
-    border-radius: 50px;
-    display: inline-block;
-  }
-
-  /* ── ESTILO SLIDES 13 & 14: LINHA PREMIUM E MASTER ── */
-  .specs-layout-wrapper {
-    padding: 20px 48px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-  .specs-header-box {
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 12px;
-  }
-  .specs-badge {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    color: var(--green);
-    text-transform: uppercase;
-    display: block;
-    margin-bottom: 4px;
-  }
-  .specs-badge.gold {
-    color: var(--gold);
-  }
-  .specs-main-title {
-    font-size: 26px;
-    font-weight: 700;
-    color: var(--olive-dark);
-  }
-  .specs-subtitle {
-    font-size: 13px;
-    color: var(--text-muted);
-  }
-  .specs-grid-container {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px 24px;
-  }
-  .spec-card-item {
-    background: #fff;
-    border: 1px solid var(--border);
-    padding: 10px 14px;
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .spec-card-item.master {
-    border-left: 4px solid var(--gold);
-  }
-  .spec-card-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--green);
-    flex-shrink: 0;
-  }
-  .spec-card-dot.gold {
-    background: var(--gold);
-  }
-  .spec-card-text {
-    display: flex;
-    flex-direction: column;
-  }
-  .spec-card-title {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--olive-dark);
-  }
-  .spec-card-desc {
-    font-size: 11px;
-    color: #666;
-  }
-
-  /* ── ESTILO SLIDE 15: FORMA DE PAGAMENTO ── */
-  .pagamento-layout-wrap {
-    padding: 20px 48px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-  .pagamento-header-box {
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 10px;
-  }
-  .pagamento-main-title {
-    font-size: 24px;
-    font-weight: 700;
-    color: var(--olive-dark);
-  }
-  .pagamento-sub-desc {
-    font-size: 12px;
-    color: var(--text-muted);
-  }
-  .pagamento-steps-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .pagamento-step-card {
-    background: #fff;
-    border: 1px solid var(--border);
-    padding: 9px 16px;
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-  .pag-num-badge {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: var(--gold);
-    color: #fff;
-    font-size: 13px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-  .pag-info-block {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 13px;
-  }
-  .pag-pct-editable {
-    font-weight: 700;
-    color: var(--gold);
-    font-size: 15px;
-    outline: none;
-    border-bottom: 1px dashed var(--gold);
-  }
-  .pag-title-text {
-    font-weight: 600;
-    color: var(--olive-dark);
-    letter-spacing: 0.04em;
-  }
-
-  /* ── ESTILO SLIDE 16: CONTATO ── */
-  .contato-split-layout {
-    padding: 24px 48px;
-    flex: 1;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 36px;
-    align-items: center;
-  }
-  .contato-visual-box {
-    height: 100%;
-    min-height: 320px;
-    border-radius: 6px;
-    overflow: hidden;
-    position: relative;
-    background: var(--cream-dark);
-  }
-  .contato-info-box {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-  .manifesto-headline {
-    font-size: 22px;
-    font-weight: 700;
-    color: var(--olive-dark);
-    line-height: 1.3;
-    margin-bottom: 8px;
-  }
-  .manifesto-body {
-    font-size: 13px;
-    line-height: 1.6;
-    color: #555;
-  }
-  .contato-channels-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    background: #fff;
-    border: 1px solid var(--border);
-    padding: 14px 18px;
-    border-radius: 6px;
-  }
-  .channel-item {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    border-bottom: 1px solid rgba(65, 66, 47, 0.06);
-    padding-bottom: 6px;
-  }
-  .channel-item:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
-  }
-  .channel-label {
-    font-weight: 600;
-    color: var(--text-muted);
-  }
-  .channel-value {
-    font-weight: 600;
-    color: var(--olive-dark);
-  }
-
-  /* ── ESTILO SLIDE 17: AGRADECIMENTO FINAL ── */
-  .agradecimento-grid-layout {
-    padding: 24px 48px;
-    flex: 1;
-    display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: 36px;
-    align-items: center;
-  }
-  .agradecimento-text-column {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-  .thanks-big-title {
-    font-size: 34px;
-    font-weight: 700;
-    color: var(--olive-dark);
-    letter-spacing: 0.1em;
-  }
-  .thanks-message-body {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .thanks-lead {
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--olive-dark);
-  }
-  .thanks-p {
-    font-size: 13px;
-    line-height: 1.6;
-    color: #555;
-  }
-  .thanks-signature-block {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin-top: 8px;
-    border-top: 1px solid var(--border);
-    padding-top: 14px;
-  }
-  .sig-corp {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--olive-dark);
-    letter-spacing: 0.1em;
-  }
-  .sig-sub {
-    font-size: 10px;
-    font-weight: 600;
-    color: var(--gold);
-    letter-spacing: 0.08em;
-  }
-  .sig-date {
-    font-size: 11px;
-    color: var(--text-muted);
-    letter-spacing: 0.06em;
-  }
-  .agradecimento-photo-column {
-    height: 100%;
-    min-height: 340px;
-    border-radius: 6px;
-    overflow: hidden;
-    position: relative;
-    background: var(--cream-dark);
-  }
-
-  /* ── IMPRESSÃO & EXPORTAÇÃO PDF ── */
-  @page {
-    size: A4 landscape;
-    margin: 0;
-  }
-
-  @media print {
-    body, .apresentacao-root {
-      background: #fff !important;
-      margin: 0 !important;
-      padding: 0 !important;
-    }
-    .top-toolbar, .slide-meta-header, .drag-helper-badge, .resize-handle {
-      display: none !important;
-    }
-    .deck-container {
-      padding: 0 !important;
-      margin: 0 !important;
-      gap: 0 !important;
-      max-width: 100% !important;
-      display: block !important;
-    }
-    .slide-deck-item {
-      page-break-after: always;
-      page-break-inside: avoid;
-      width: 297mm !important;
-      height: 210mm !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      max-width: none !important;
-    }
-    .slide-canvas {
-      width: 297mm !important;
-      height: 210mm !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-      -webkit-print-color-adjust: exact !important;
-      print-color-adjust: exact !important;
-    }
-  }
-
-  /* ── RESPONSIVIDADE MOBILE / TABLET ── */
-  @media (max-width: 900px) {
-    .deck-container {
-      padding: 20px 10px;
-      gap: 32px;
-    }
-    .toolbar-container {
-      flex-direction: column;
-      gap: 12px;
-    }
-    .slide-selector {
-      width: 100%;
-      justify-content: space-between;
-    }
-    .select-slide-dropdown {
-      flex: 1;
-    }
-    .sumario-grid, .pillars-grid, .escopo-grid-layout, .descricao-split-layout, .investimento-split, .specs-grid-container, .contato-split-layout, .agradecimento-grid-layout {
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-    .etapas-pills-flow {
-      display: none;
-    }
-    .cover-main-title {
-      font-size: 22px;
-    }
-  }
-`;

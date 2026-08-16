@@ -612,25 +612,6 @@ export default function ApresentacaoContent() {
             <span className="brand-title">EXPLAN</span>
             <span className="brand-subtitle">Proposta Comercial Oficial</span>
           </div>
-
-          <div className="view-mode-toggle">
-            <button
-              type="button"
-              className={`mode-btn ${viewMode === "vetorial" ? "active" : ""}`}
-              onClick={() => setViewMode("vetorial")}
-              title="Modo Proposta Vetorial 100% Idêntica ao PDF"
-            >
-              💎 Proposta Vetorial 1:1
-            </button>
-            <button
-              type="button"
-              className={`mode-btn ${viewMode === "studio" ? "active" : ""}`}
-              onClick={() => setViewMode("studio")}
-              title="Modo Studio de Renders e Ambientes"
-            >
-              🎨 Studio Renders
-            </button>
-          </div>
         </div>
 
         <div className="toolbar-center">
@@ -716,9 +697,18 @@ export default function ApresentacaoContent() {
 
               {/* ── CORPO DO SLIDE 16:9 ── */}
               <div className="slide-box">
-                {/* ── MODO VETORIAL OFICIAL (100% IDÊNTICO AO PDF COM OVERLAYS DINÂMICOS) ── */}
-                {viewMode === "vetorial" && slide.svgTemplate ? (
+                {slide.svgTemplate ? (
                   <div className="slide-vector-container">
+                    {/* Imagem de Fundo Customizada na Capa (se houver upload) */}
+                    {slide.type === "cover" && slide.coverBg && slide.coverBg !== "/imagens-ambientes/pdf-capa-generica.jpg" && (
+                      <div
+                        className="custom-cover-bg"
+                        style={{ backgroundImage: `url(${slide.coverBg})` }}
+                      >
+                        <div className="custom-cover-gradient"></div>
+                      </div>
+                    )}
+
                     {/* SVG Base Original em Vetor 1440x810 */}
                     <img
                       src={slide.svgTemplate}
@@ -727,68 +717,90 @@ export default function ApresentacaoContent() {
                       draggable={false}
                     />
 
-                    {/* OVERLAYS DINÂMICOS CONFORME O USO / CLIENTE */}
-                    {slide.type === "cover" && (
-                      <div className="vector-overlay cover-overlay">
-                        <div className="cover-client-box-dynamic">
-                          {cliente.nome ? (
-                            <span className="client-text-dynamic">{cliente.nome.toUpperCase()}</span>
-                          ) : (
-                            <span className="client-text-dynamic">CLIENTE EXCLUSIVO</span>
-                          )}
-                        </div>
-                        <div className="cover-date-dynamic">
-                          {dataOrcamento.toUpperCase()}
-                        </div>
+                    {/* 01. SLOT DA CAPA: CLIENTE & DATA */}
+                    {slide.type === "cover" && cliente.nome && (
+                      <div className="svg-slot slot-cover-client">
+                        <span className="slot-client-name">{cliente.nome.toUpperCase()}</span>
                       </div>
                     )}
 
+                    {/* 04. SLOT DE AMBIENTES CONTEMPLADOS */}
                     {slide.type === "ambientes_lista" && ambientes.length > 0 && (
-                      <div className="vector-overlay ambientes-overlay">
-                        <div className="ambientes-dynamic-col">
-                          <div className="ambientes-dynamic-title">Ambientes cadastrados:</div>
-                          <ul className="ambientes-dynamic-list">
-                            {ambientes.map((amb) => (
-                              <li key={amb.id}>
-                                <span className="item-bullet">✦</span>
-                                <strong>{amb.nome}</strong>
-                                {amb.itens.length > 0 && (
-                                  <span className="item-sub"> ({amb.itens.length} itens planejados)</span>
-                                )}
-                              </li>
-                            ))}
-                          </ul>
+                      <div className="svg-slot slot-ambientes-list">
+                        <div className="slot-ambientes-header">Ambientes contemplados:</div>
+                        <ul className="slot-ambientes-ul">
+                          {ambientes.map((amb) => (
+                            <li key={amb.id}>
+                              <span className="slot-dot">✦</span>
+                              <span className="slot-amb-name">{amb.nome}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {/* 05. SLOT DO RENDER NO CONCEITO DO PROJETO */}
+                    {slide.type === "descricao" && (
+                      <div
+                        className="svg-slot slot-desc-photo photo-zone"
+                        data-slide-id={slide.id}
+                        data-img-idx="0"
+                        onMouseDown={(e) => {
+                          const img = e.currentTarget.querySelector<HTMLImageElement>("img.slide-photo");
+                          if (img) {
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            const ox = e.clientX - rect.left - (parseFloat(img.style.left) || 0);
+                            const oy = e.clientY - rect.top - (parseFloat(img.style.top) || 0);
+                            dragStateRef.current = { img, zone: e.currentTarget, ox, oy };
+                          }
+                        }}
+                      >
+                        <img
+                          src={slide.images[0]?.src || "/imagens-ambientes/pdf-sala-estar.jpg"}
+                          alt="Render Descrição"
+                          className="slide-photo"
+                        />
+                        <div className="photo-actions no-print">
+                          <label className="photo-btn">
+                            📷 Trocar Foto
+                            <input
+                              type="file"
+                              accept="image/*"
+                              style={{ display: "none" }}
+                              onChange={(e) => handleImageUpload(e, slide.id, 0)}
+                            />
+                          </label>
                         </div>
                       </div>
                     )}
 
+                    {/* 11. SLOT DE INVESTIMENTO & TOTAL */}
                     {slide.type === "investimento" && (
-                      <div className="vector-overlay investimento-overlay">
-                        <div className="inv-dynamic-table">
-                          {ambientes.length > 0 ? (
-                            ambientes.slice(0, 5).map((amb) => (
-                              <div key={amb.id} className="inv-dynamic-row">
-                                <span className="inv-dynamic-name">{amb.nome}</span>
-                                <span className="inv-dynamic-dots"></span>
-                                <span className="inv-dynamic-val">
-                                  {amb.total ? formatarMoeda(amb.total) : "R$ 0,00"}
-                                </span>
-                              </div>
-                            ))
-                          ) : (
-                            <div className="inv-dynamic-empty">
-                              Nenhum ambiente adicionado ainda ao orçamento.
+                      <>
+                        {ambientes.length > 0 && (
+                          <div className="svg-slot slot-inv-table">
+                            <div className="slot-inv-rows">
+                              {ambientes.slice(0, 6).map((amb) => (
+                                <div key={amb.id} className="slot-inv-row">
+                                  <span className="slot-inv-name">{amb.nome}</span>
+                                  <span className="slot-inv-dots"></span>
+                                  <span className="slot-inv-val">
+                                    {amb.total ? formatarMoeda(amb.total) : "R$ 0,00"}
+                                  </span>
+                                </div>
+                              ))}
                             </div>
-                          )}
-                        </div>
+                          </div>
+                        )}
 
-                        <div className="inv-dynamic-total-card">
-                          <span className="inv-total-label">INVESTIMENTO TOTAL:</span>
-                          <span className="inv-total-value">
+                        <div className="svg-slot slot-inv-total">
+                          <div className="slot-total-label">INVESTIMENTO TOTAL</div>
+                          <div className="slot-total-value">
                             {formatarMoeda(totalCalculado)}
-                          </span>
+                          </div>
+                          <div className="slot-total-badge">✓ Garantia de 5 anos inclusa</div>
                         </div>
-                      </div>
+                      </>
                     )}
                   </div>
                 ) : (
@@ -1533,126 +1545,150 @@ export default function ApresentacaoContent() {
           user-select: none;
           pointer-events: none;
         }
-        .vector-overlay {
+        /* SLOTS CIRÚRGICOS SOBRE O SVG VETORIAL */
+        .svg-slot {
           position: absolute;
-          inset: 0;
+          z-index: 10;
           pointer-events: auto;
         }
-        .cover-overlay {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: flex-end;
-          padding-bottom: 7.8%;
+
+        /* 01. Capa: Cliente */
+        .slot-cover-client {
+          top: 67.5%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          background: rgba(30, 31, 22, 0.75);
+          border: 1px solid rgba(235, 230, 221, 0.4);
+          padding: 8px 36px;
+          border-radius: 6px;
+          backdrop-filter: blur(8px);
+          box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
           pointer-events: none;
         }
-        .cover-client-box-dynamic {
-          margin-bottom: 2.2%;
-          background: rgba(0, 0, 0, 0.2);
-          border: 1px solid rgba(235, 230, 221, 0.4);
-          padding: 8px 32px;
-          border-radius: 6px;
-          backdrop-filter: blur(6px);
-        }
-        .client-text-dynamic {
+        .slot-client-name {
           color: #ffffff;
-          font-size: clamp(14px, 1.4vw, 20px);
+          font-size: clamp(13px, 1.3vw, 18px);
           font-weight: 700;
-          letter-spacing: 0.15em;
-        }
-        .cover-date-dynamic {
-          color: rgba(235, 230, 221, 0.7);
-          font-size: clamp(10px, 0.9vw, 13px);
-          letter-spacing: 0.2em;
-          font-weight: 600;
+          letter-spacing: 0.16em;
+          white-space: nowrap;
         }
 
-        /* OVERLAYS ESPECÍFICOS */
-        .ambientes-overlay {
-          position: absolute;
+        /* 04. Ambientes Contemplados */
+        .slot-ambientes-list {
           top: 25%;
-          left: 8%;
-          width: 40%;
-          height: 60%;
+          left: 7.8%;
+          width: 39.5%;
+          height: 61%;
+          background: #ffffff;
+          border-radius: 6px;
+          padding: 24px 28px;
+          box-shadow: 0 2px 12px rgba(65, 66, 47, 0.08);
+          overflow-y: auto;
         }
-        .ambientes-dynamic-title {
-          font-size: 14px;
+        .slot-ambientes-header {
+          font-size: 15px;
           font-weight: 700;
           color: #41422f;
-          margin-bottom: 12px;
-          letter-spacing: 0.05em;
+          margin-bottom: 14px;
+          border-bottom: 2px solid #6b8e5e;
+          padding-bottom: 6px;
         }
-        .ambientes-dynamic-list {
+        .slot-ambientes-ul {
           list-style: none;
           display: flex;
           flex-direction: column;
+          gap: 10px;
+        }
+        .slot-ambientes-ul li {
+          display: flex;
+          align-items: center;
           gap: 8px;
-          font-size: 12px;
-          color: #2e2f21;
+          font-size: 13px;
+          font-weight: 600;
+          color: #212121;
         }
-        .item-bullet {
+        .slot-dot {
           color: #9f7a55;
-          margin-right: 6px;
-        }
-        .item-sub {
-          color: #666;
-          font-size: 11px;
         }
 
-        .investimento-overlay {
-          position: absolute;
-          top: 28%;
-          left: 8%;
-          right: 8%;
-          bottom: 15%;
-          display: flex;
-          justify-content: space-between;
-          align-items: flex-start;
+        /* 05. Descrição: Render */
+        .slot-desc-photo {
+          top: 22.5%;
+          left: 50.8%;
+          width: 41.2%;
+          height: 64%;
+          border-radius: 6px;
+          overflow: hidden;
+          background: #d8d4cc;
         }
-        .inv-dynamic-table {
-          width: 58%;
+
+        /* 11. Investimento: Tabela & Total */
+        .slot-inv-table {
+          top: 28%;
+          left: 7.8%;
+          width: 48%;
+          height: 52%;
+          background: #ebe6dd;
+          padding: 10px 0;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+        }
+        .slot-inv-rows {
           display: flex;
           flex-direction: column;
           gap: 12px;
         }
-        .inv-dynamic-row {
+        .slot-inv-row {
           display: flex;
           align-items: baseline;
           font-size: 13px;
           color: #212121;
         }
-        .inv-dynamic-name {
+        .slot-inv-name {
           font-weight: 600;
         }
-        .inv-dynamic-dots {
+        .slot-inv-dots {
           flex: 1;
           border-bottom: 1px dotted rgba(0, 0, 0, 0.3);
           margin: 0 10px;
         }
-        .inv-dynamic-val {
+        .slot-inv-val {
           font-weight: 700;
           color: #9f7a55;
+          white-space: nowrap;
         }
-        .inv-dynamic-total-card {
-          width: 36%;
+        .slot-inv-total {
+          top: 28%;
+          left: 60.5%;
+          width: 31.5%;
+          height: 38%;
           background: #41422f;
           color: #ffffff;
-          padding: 24px;
           border-radius: 8px;
-          box-shadow: 0 8px 24px rgba(65, 66, 47, 0.3);
+          padding: 24px;
           display: flex;
           flex-direction: column;
-          gap: 8px;
+          justify-content: center;
+          box-shadow: 0 8px 24px rgba(65, 66, 47, 0.3);
         }
-        .inv-total-label {
+        .slot-total-label {
           font-size: 11px;
-          letter-spacing: 0.12em;
+          letter-spacing: 0.14em;
           color: rgba(235, 230, 221, 0.7);
+          font-weight: 700;
+          margin-bottom: 6px;
         }
-        .inv-total-value {
-          font-size: 24px;
+        .slot-total-value {
+          font-size: 26px;
           font-weight: 800;
           color: #e5b984;
+          margin-bottom: 8px;
+        }
+        .slot-total-badge {
+          font-size: 11px;
+          color: #a3c997;
+          font-weight: 600;
         }
 
         /* MODO STUDIO */

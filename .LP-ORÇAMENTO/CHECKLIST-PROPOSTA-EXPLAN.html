@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Checklist — Proposta Comercial Explan — Ambientes Planejados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --olive:#41422F; --olive-dark:#2E2F21;
+    --cream:#EBE6DD; --cream-alt:#F5F2ED; --cream-dark:#D8D4CC;
+    --text:#212121; --text-body:#4A4A4A; --text-muted:#797979;
+    --green:#6B8E5E; --red:#C0392B; --white:#fff; --black:#000;
+    --border:#CCD6DF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Archivo',Arial,sans-serif;background:var(--cream);color:var(--text);line-height:1.5}
+  .topbar{background:var(--olive);color:var(--cream);padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .topbar img{height:36px;width:auto;background:transparent}
+  .topbar .t{font-weight:700;font-size:14px;letter-spacing:.02em}
+  .topbar .s{font-size:11px;color:var(--cream-dark)}
+  .topbar .spacer{flex:1}
+  .badge{background:rgba(235,230,221,.16);border:1px solid rgba(235,230,221,.3);color:var(--cream);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 12px;border-radius:99px}
+  .wrap{max-width:880px;margin:0 auto;padding:22px 18px 60px}
+  .progress-card{background:var(--white);border:1px solid var(--cream-dark);border-radius:14px;padding:18px;margin-bottom:22px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .progress-card .row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+  .progress-card h1{font-size:20px;font-weight:800;color:var(--olive)}
+  .progress-card .pct{font-size:24px;font-weight:800;color:var(--green)}
+  .bar{height:12px;background:var(--cream);border:1px solid var(--cream-dark);border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--green);width:0%;transition:width .3s}
+  .legend{display:flex;gap:14px;font-size:11px;color:var(--text-muted);margin-top:10px;flex-wrap:wrap}
+  .legend b{color:var(--olive)}
+  section{background:var(--white);border:1px solid var(--cream-dark);border-radius:14px;overflow:hidden;margin-bottom:18px}
+  section>header{background:var(--cream-alt);padding:14px 18px;border-bottom:1px solid var(--cream-dark);display:flex;align-items:center;gap:12px}
+  section>header .n{width:26px;height:26px;border-radius:8px;background:var(--olive);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0}
+  section>header h2{font-size:15px;font-weight:700;color:var(--olive);flex:1}
+  section>header .chk{margin-left:auto}
+  .body{padding:16px 18px}
+  .item{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--cream-dark)}
+  .item:last-child{border-bottom:none}
+  .item input{flex-shrink:0;width:19px;height:19px;margin-top:1px;accent-color:var(--green);cursor:pointer}
+  .item label{font-size:13.5px;color:var(--text-body);cursor:pointer;flex:1}
+  .item label small{display:block;color:var(--text-muted);font-size:11.5px;line-height:1.45;margin-top:2px}
+  .item.done label{text-decoration:line-through;color:var(--text-muted)}
+  .item .img{font-family:monospace;font-size:10px;color:var(--olive);background:rgba(65,66,47,.08);padding:2px 7px;border-radius:6px;white-space:nowrap;flex-shrink:0}
+  .flow{display:flex;flex-direction:column;gap:10px}
+  .step{display:flex;gap:12px;align-items:flex-start}
+  .step .arr{color:var(--green);font-weight:800}
+  .step b{color:var(--olive)}
+  .col2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .list-col h4{font-size:12px;font-weight:700;color:var(--olive);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;padding:8px 10px;border-radius:8px;background:var(--cream-alt)}
+  .list-col ul{list-style:none}
+  .list-col li{font-size:13px;color:var(--text-body);padding:5px 2px;border-bottom:1px dashed var(--cream-dark)}
+  .list-col li:last-child{border:none}
+  .mono{font-size:12.5px;color:var(--text-body);line-height:1.6}
+  .mono b{color:var(--olive)}
+  .plan-table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .plan-table th{text-align:left;background:var(--olive);color:#fff;font-weight:600;padding:8px 10px}
+  .plan-table td{padding:8px 10px;border-bottom:1px dashed var(--cream-dark);color:var(--text-body)}
+  .plan-table tr:nth-child(even) td{background:var(--cream-alt)}
+  .tips{background:rgba(107,142,94,.1);border:1px solid rgba(107,142,94,.35);border-radius:12px;padding:12px 14px;font-size:12px;color:var(--text-body);margin-top:12px}
+  .tips b{color:var(--green)}
+  .actions{position:sticky;bottom:0;background:rgba(255,255,255,.95);border:1px solid var(--cream-dark);border-radius:14px;display:flex;gap:10px;padding:12px;margin-top:26px;backdrop-filter:blur(6px)}
+  .actions button{flex:1;border:none;border-radius:10px;padding:13px;font-family:'Archivo';font-size:13px;font-weight:700;cursor:pointer}
+  .actions .reset{background:var(--cream);color:var(--olive);border:1px solid var(--cream-dark)}
+  .actions .save{background:var(--olive);color:#fff}
+  .foot{text-align:center;font-size:11px;color:var(--text-muted);margin-top:24px;letter-spacing:.03em}
+  @media(max-width:640px){.col2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <img src="imagens-explan/logo-final.png" alt="Explan" onerror="this.style.display='none'">
+  <div>
+    <div class="t">Proposta Comercial — Explan Ambientes Planejados</div>
+    <div class="s">Checklist de acompanhamento · referência: card "ORGANIZAR O CANVA."</div>
+  </div>
+  <div class="spacer"></div>
+  <span class="badge">Checklist v1</span>
+</div>
+
+<div class="wrap">
+  <div class="progress-card">
+    <div class="row">
+      <h1>Progresso da revisão da proposta</h1>
+      <span class="pct" id="pct">0%</span>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="legend">
+      <span>Itens: <b id="done">0</b>/<b id="total">0</b></span>
+      <span>Revisado automaticamente</span>
+    </div>
+  </div>
+
+  <!-- 1 CAPA -->
+  <section data-sec="capa">
+    <header><span class="n">1</span><h2>Capa</h2><span class="chk"><input type="checkbox" data-all="capa"></span></header>
+    <div class="body">
+      <div class="item"><input type="checkbox" data-g="capa"><label>Titulo: <b>“Bem-vindo à Proposta de Móveis Planejados Explan”</b><small>Substituir qualquer título genérico da capa.</small></label></div>
+      <div class="item"><input type="checkbox" data-g="capa"><label>Substituir a logomarca atual pela <b>logomarca da Explan</b><small>Usar <span class="img">imagens-explan/logo-final.png</span></small></label></div>
+      <div class="item"><input type="checkbox" data-g="capa"><label>Remover imagem de residência e usar <b>foto institucional do showroom ou projeto executado</b><small>Fonte: site da Explan · usar <span class="img">imagens-ambientes/hero-principal.jpg</span></small></label></div>
+    </div>
+  </section>
+
+  <!-- 2 QUEM SOMOS -->
+  <section data-sec="quemsomos">
+    <header><span class="n">2</span><h2>Página 3 — Quem Somos</h2><span class="chk"><input type="checkbox" data-all="quemsomos"></span></header>
+    <div class="body">
+      <div class="item"><input type="checkbox" data-g="quemsomos"><label>Substituir a fotografia atual por <b>foto da Valeska</b><small>⚠️ Preciso da foto da Valeska (não encontrada localmente) — pedir ao Thiago ou pegar no site.</small></label></div>
+      <div class="item"><input type="checkbox" data-g="quemsomos"><label>História da empresa<small>Informações institucionais do site da Explan.</small></label></div>
+      <div class="item"><input type="checkbox" data-g="quemsomos"><label>Diferenciais</label></div>
+      <div class="item"><input type="checkbox" data-g="quemsomos"><label>Compromisso com qualidade</label></div>
+      <div class="item"><input type="checkbox" data-g="quemsomos"><label>Atendimento personalizado</label></div>
+      <div class="item"><input type="checkbox" data-g="quemsomos"><label>Garantia e pós-venda</label></div>
+    </div>
+  </section>
+
+  <!-- 3 AMBIENTES -->
+  <section data-sec="ambientes">
+    <header><span class="n">3</span><h2>Página 4 — Ambientes Contemplados</h2><span class="chk"><input type="checkbox" data-all="ambientes"></span></header>
+    <div class="body">
+      <div class="item"><input type="checkbox" data-g="ambientes"><label>Título: <b>“Os ambientes contemplados na execução dos móveis planejados”</b></label></div>
+      <div class="item"><input type="checkbox" data-g="ambientes"><label>Listar <b>todos os ambientes contratados</b></label></div>
+      <div class="tips">📋 Aqui entram os ambientes do contrato (ex.: cozinha, dormitório, banheiro, sala, home office, área gourmet). Conferir no contrato quais foram contratados.</div>
+    </div>
+  </section>
+
+  <!-- 4 O QUE RECEBERÁ -->
+  <section data-sec="recebera">
+    <header><span class="n">4</span><h2>O Que Você Receberá</h2><span class="chk"><input type="checkbox" data-all="recebera"></span></header>
+    <div class="body">
+      <div class="item"><input type="checkbox" data-g="recebera"><label>Caderno Técnico completo</label></div>
+      <div class="item"><input type="checkbox" data-g="recebera"><label>Projeto executivo para fabricação</label></div>
+      <div class="item"><input type="checkbox" data-g="recebera"><label>Preparação do ambiente antes da instalação</label></div>
+      <div class="item"><input type="checkbox" data-g="recebera"><label>Execução de todos os móveis planejados contratados</label></div>
+      <div class="item"><input type="checkbox" data-g="recebera"><label>Instalação completa da iluminação dos móveis (quando prevista em contrato)</label></div>
+      <div class="item"><input type="checkbox" data-g="recebera"><label>Limpeza e organização após a montagem</label></div>
+      <div class="item"><input type="checkbox" data-g="recebera"><label>Garantia de 5 anos</label></div>
+    </div>
+  </section>
+
+  <!-- 5 DESCRIÇÃO DO PROJETO -->
+  <section data-sec="descricao">
+    <header><span class="n">5</span><h2>Página 5 — Descrição do Projeto</h2><span class="chk"><input type="checkbox" data-all="descricao"></span></header>
+    <div class="body">
+      <div class="item"><input type="checkbox" data-g="descricao"><label>Inserir <b>breve descrição do projeto</b> desenvolvido para o cliente</label></div>
+      <div class="item"><input type="checkbox" data-g="descricao"><label>Atualizar imagem com <b>fotografia de ambiente executado pela Explan</b><small>Ex.: <span class="img">imagens-ambientes/pdf-sala-estar.jpg</span></small></label></div>
+      <div class="tips">🏷️ Substituir "Página 5" pela nova seção quando a proposta for reorganizada — a numeração da descrição pode mudar após a inserção de Nossa Qualidade e Opcionais.</div>
+    </div>
+  </section>
+
+  <!-- 6 ETAPAS DA EXECUÇÃO -->
+  <section data-sec="etapas">
+    <header><span class="n">6</span><h2>Etapas da Execução (Fluxo)</h2><span class="chk"><input type="checkbox" data-all="etapas"></span></header>
+    <div class="body">
+      <div class="flow">
+        <div class="step"><span class="arr">➜</span><div><b>Briefing</b><span class="mono"> — </span><span class="mono">Primeira reunião para entender as necessidades: estilo, funcionalidade, acabamentos, eletrodomésticos, prazos, orçamento e expectativas do projeto.</span></div></div>
+        <div class="step"><span class="arr">➜</span><div><b>Caderno Técnico</b><span class="mono"> — Projeto executivo completo: medidas finais, paginação, detalhamento construtivo, ferragens, acabamentos, iluminação e informações para fabricação.</span></div></div>
+        <div class="step"><span class="arr">➜</span><div><b>Aprovação do Caderno Técnico</b><span class="mono"> — Apresentação ao cliente; produção só inicia após aprovação.</span></div></div>
+        <div class="step"><span class="arr">➜</span><div><b>Checklist do Local</b><span class="mono"> — Vistoria técnica: medidas finais, pontos elétricos/hidráulicos, nivelamento, revestimentos e avarias.</span></div></div>
+        <div class="step"><span class="arr">➜</span><div><b>Preparação do Ambiente</b><span class="mono"> — Proteção de pisos e superfícies com salva-piso e materiais de proteção.</span></div></div>
+        <div class="step"><span class="arr">➜</span><div><b>Execução</b><span class="mono"> — Fabricação em máquinas computadorizadas, controle de qualidade, pré-montagem e instalação por equipe especializada.</span></div></div>
+        <div class="step"><span class="arr">➜</span><div><b>Certificado de Entrega</b><span class="mono"> — Vistoria com o cliente, certificado de conclusão, orientações de uso e início da garantia de 5 anos.</span></div></div>
+      </div>
+      <div class="tips">✔️ Verificar se <b>todos os 7 passos</b> estão presentes nesta ordem na página Etapas do Canva.</div>
+    </div>
+  </section>
+
+  <!-- 7 NOSSA QUALIDADE -->
+  <section data-sec="qualidade">
+    <header><span class="n">7</span><h2>Nova Página — Nossa Qualidade</h2><span class="chk"><input type="checkbox" data-all="qualidade"></span></header>
+    <div class="body">
+      <div class="col2">
+        <div class="list-col">
+          <h4>O que utilizamos ✓</h4>
+          <ul>
+            <li><input type="checkbox" data-g="qualidade"> Dobradiças com alto número de ciclos de abertura</li>
+            <li><input type="checkbox" data-g="qualidade"> Corrediças ocultas com amortecimento</li>
+            <li><input type="checkbox" data-g="qualidade"> Cola PUR resistente à umidade</li>
+            <li><input type="checkbox" data-g="qualidade"> Fita de borda ABS de 1 mm</li>
+            <li><input type="checkbox" data-g="qualidade"> Articuladores de alta durabilidade com controle de abertura</li>
+            <li><input type="checkbox" data-g="qualidade"> Puxadores de alta resistência ao desgaste</li>
+            <li><input type="checkbox" data-g="qualidade"> MDF das melhores marcas do mercado</li>
+            <li><input type="checkbox" data-g="qualidade"> Máquinas CNC computadorizadas</li>
+            <li><input type="checkbox" data-g="qualidade"> Coladeiras automáticas de fita de borda</li>
+            <li><input type="checkbox" data-g="qualidade"> Iluminação LED 12V Artentilica</li>
+            <li><input type="checkbox" data-g="qualidade"> Ferragens de alto desempenho</li>
+            <li><input type="checkbox" data-g="qualidade"> Pré-montagem na fábrica</li>
+            <li><input type="checkbox" data-g="qualidade"> Controle de qualidade em todas as etapas</li>
+            <li><input type="checkbox" data-g="qualidade"> Projeto executivo detalhado</li>
+            <li><input type="checkbox" data-g="qualidade"> Equipe técnica especializada</li>
+          </ul>
+        </div>
+        <div class="list-col">
+          <h4 style="background:var(--red);color:#fff">O que NÃO utilizamos ✕</h4>
+          <ul>
+            <li><input type="checkbox" data-g="qualidade"> Dobradiças de baixa durabilidade</li>
+            <li><input type="checkbox" data-g="qualidade"> Corrediças telescópicas convencionais</li>
+            <li><input type="checkbox" data-g="qualidade"> Cola PVA para colagem de bordas</li>
+            <li><input type="checkbox" data-g="qualidade"> Fitas de borda de 0,45 mm</li>
+            <li><input type="checkbox" data-g="qualidade"> Aglomerado</li>
+            <li><input type="checkbox" data-g="qualidade"> LED convencional 220V</li>
+            <li><input type="checkbox" data-g="qualidade"> Cortes manuais</li>
+            <li><input type="checkbox" data-g="qualidade"> Colagem manual de fitas</li>
+            <li><input type="checkbox" data-g="qualidade"> Ferragens sem amortecimento</li>
+            <li><input type="checkbox" data-g="qualidade"> MDF de baixa qualidade</li>
+            <li><input type="checkbox" data-g="qualidade"> Componentes sem certificação</li>
+            <li><input type="checkbox" data-g="qualidade"> Processos sem controle de qualidade</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 OPCIONAIS -->
+  <section data-sec="opcionais">
+    <header><span class="n">8</span><h2>Nova Página — Opcionais Essenciais</h2><span class="chk"><input type="checkbox" data-all="opcionais"></span></header>
+    <div class="body">
+      <div class="mono" style="margin-bottom:10px">Itens que podem ser adicionados ao projeto para mais funcionalidade e sofisticação.</div>
+      <div class="col2">
+        <ul class="list-col" style="background:none">
+          <li><input type="checkbox" data-g="opcionais"> Porta-temperos</li>
+          <li><input type="checkbox" data-g="opcionais"> Gavetas IntraBox</li>
+          <li><input type="checkbox" data-g="opcionais"> Gavetas elevadas</li>
+          <li><input type="checkbox" data-g="opcionais"> Divisores internos</li>
+          <li><input type="checkbox" data-g="opcionais"> Organizadores de talheres</li>
+          <li><input type="checkbox" data-g="opcionais"> Revestimento interno em tecido ou PVC</li>
+          <li><input type="checkbox" data-g="opcionais"> Fechaduras eletrônicas</li>
+          <li><input type="checkbox" data-g="opcionais"> Iluminação interna automática</li>
+          <li><input type="checkbox" data-g="opcionais"> Cabideiros iluminados</li>
+          <li><input type="checkbox" data-g="opcionais"> Tomadas embutidas</li>
+          <li><input type="checkbox" data-g="opcionais"> Lixeiras embutidas</li>
+        </ul>
+        <ul class="list-col" style="background:none">
+          <li><input type="checkbox" data-g="opcionais"> Porta-condimentos</li>
+          <li><input type="checkbox" data-g="opcionais"> Sapateiras deslizantes</li>
+          <li><input type="checkbox" data-g="opcionais"> Calceiros</li>
+          <li><input type="checkbox" data-g="opcionais"> Porta-acessórios</li>
+          <li><input type="checkbox" data-g="opcionais"> Sistemas basculantes premium</li>
+          <li><input type="checkbox" data-g="opcionais"> Tomadas USB</li>
+          <li><input type="checkbox" data-g="opcionais"> Carregadores por indução</li>
+          <li><input type="checkbox" data-g="opcionais"> Adegas climatizadas</li>
+          <li><input type="checkbox" data-g="opcionais"> Portas ripadas</li>
+          <li><input type="checkbox" data-g="opcionais"> Vidros reflecta e canelados</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 CRONOGRAMA -->
+  <section data-sec="cronograma">
+    <header><span class="n">9</span><h2>Cronograma das Etapas</h2><span class="chk"><input type="checkbox" data-all="cronograma"></span></header>
+    <div class="body">
+      <table class="plan-table">
+        <tr><th>Etapa</th><th>Prazo</th></tr>
+        <tr><td><input type="checkbox" data-g="cronograma"> Briefing</td><td>1 dia</td></tr>
+        <tr><td><input type="checkbox" data-g="cronograma"> Caderno Técnico</td><td>até 10 dias</td></tr>
+        <tr><td><input type="checkbox" data-g="cronograma"> Aprovação do Projeto</td><td>conforme retorno do cliente</td></tr>
+        <tr><td><input type="checkbox" data-g="cronograma"> Checklist do Local</td><td>1 dia</td></tr>
+        <tr><td><input type="checkbox" data-g="cronograma"> Preparação do Ambiente</td><td>1 dia</td></tr>
+        <tr><td><input type="checkbox" data-g="cronograma"> Execução</td><td>até 60 dias úteis</td></tr>
+        <tr><td><input type="checkbox" data-g="cronograma"> Certificado de Entrega</td><td>até 3 dias após a conclusão</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- 10 ACOMPANHAMENTO -->
+  <section data-sec="acompanhamento">
+    <header><span class="n">10</span><h2>Acompanhamento da Execução</h2><span class="chk"><input type="checkbox" data-all="acompanhamento"></span></header>
+    <div class="body">
+      <div class="item"><input type="checkbox" data-g="acompanhamento"><label>Título: <b>“Acompanhe sua obra em tempo real”</b></label></div>
+      <div class="item"><input type="checkbox" data-g="acompanhamento"><label>Texto: equipe registra diariamente <b>fotos, vídeos e atualizações</b> pelo aplicativo <b>Diário de Obra</b></label></div>
+      <div class="item"><input type="checkbox" data-g="acompanhamento"><label>Cada cliente recebe <b>login e senha exclusivos</b> para acompanhar fabricação e instalação</label></div>
+    </div>
+  </section>
+
+  <!-- 11 INVESTIMENTO -->
+  <section data-sec="investimento">
+    <header><span class="n">11</span><h2>Página de Investimento</h2><span class="chk"><input type="checkbox" data-all="investimento"></span></header>
+    <div class="body">
+      <div class="item"><input type="checkbox" data-g="investimento"><label>Substituir a página <b>“Projeto e Detalhamento”</b> pela página de <b>investimento</b></label></div>
+      <div class="item"><input type="checkbox" data-g="investimento"><label>Apresentar <b>cada ambiente</b> com: nome, descrição resumida, valor individual</label></div>
+      <div class="item"><input type="checkbox" data-g="investimento"><label>Mostrar <b>valor total do investimento</b></label></div>
+      <div class="tips" style="background:rgba(217,119,6,.1);border-color:rgba(217,119,6,.4)"><b>Linhas (para cada, os valores "R$ XX" precisam ser preenchidos):</b> ⚠️ conferir parcelamento.</div>
+      <h4 style="color:var(--olive);margin:12px 0 6px">Linha Premium</h4>
+      <ul class="list-col" style="background:none">
+        <li><input type="checkbox" data-g="investimento"> Ferragens Häfele</li>
+        <li><input type="checkbox" data-g="investimento"> MDF 15 mm</li>
+        <li><input type="checkbox" data-g="investimento"> Aplicativo de acompanhamento</li>
+        <li><input type="checkbox" data-g="investimento"> Seguro durante toda a execução</li>
+        <li><input type="checkbox" data-g="investimento"> ART do responsável técnico</li>
+        <li><input type="checkbox" data-g="investimento"> Preparação completa do ambiente</li>
+        <li><input type="checkbox" data-g="investimento"> Garantia de 5 anos</li>
+        <li><input type="checkbox" data-g="investimento"> Parcelamento: até <b>6x de R$ XX</b> ⚠️</li>
+      </ul>
+      <h4 style="color:var(--olive);margin:14px 0 6px">Linha Master</h4>
+      <ul class="list-col" style="background:none">
+        <li><input type="checkbox" data-g="investimento"> Ferragens Blum</li>
+        <li><input type="checkbox" data-g="investimento"> MDF 18 mm</li>
+        <li><input type="checkbox" data-g="investimento"> Aplicativo de acompanhamento</li>
+        <li><input type="checkbox" data-g="investimento"> Seguro de execução</li>
+        <li><input type="checkbox" data-g="investimento"> ART do responsável técnico</li>
+        <li><input type="checkbox" data-g="investimento"> Preparação completa do ambiente</li>
+        <li><input type="checkbox" data-g="investimento"> Garantia de 5 anos</li>
+        <li><input type="checkbox" data-g="investimento"> Pré-montagem na fábrica</li>
+        <li><input type="checkbox" data-g="investimento"> Controle de qualidade em todas as etapas</li>
+        <li><input type="checkbox" data-g="investimento"> Parcelamento: até <b>6x de R$ XX</b> ⚠️</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 12 FORMA DE PAGAMENTO -->
+  <section data-sec="pagamento">
+    <header><span class="n">12</span><h2>Forma de Pagamento</h2><span class="chk"><input type="checkbox" data-all="pagamento"></span></header>
+    <div class="body">
+      <div class="mono" style="margin-bottom:10px">Investimento dividido em <b>seis etapas</b>:</div>
+      <div class="item"><input type="checkbox" data-g="pagamento"><label><b>X%</b> na assinatura do contrato <small>(⚠️ definir valor)</small></label></div>
+      <div class="item"><input type="checkbox" data-g="pagamento"><label><b>X%</b> após a aprovação do Caderno Técnico</label></div>
+      <div class="item"><input type="checkbox" data-g="pagamento"><label><b>X%</b> no início da fabricação</label></div>
+      <div class="item"><input type="checkbox" data-g="pagamento"><label><b>X%</b> durante a execução</label></div>
+      <div class="item"><input type="checkbox" data-g="pagamento"><label><b>X%</b> no início da instalação</label></div>
+      <div class="item"><input type="checkbox" data-g="pagamento"><label><b>X%</b> após a entrega e aprovação final</label></div>
+    </div>
+  </section>
+
+  <!-- 13 PÁGINA FINAL -->
+  <section data-sec="final">
+    <header><span class="n">13</span><h2>Página Final</h2><span class="chk"><input type="checkbox" data-all="final"></span></header>
+    <div class="body">
+      <div class="item"><input type="checkbox" data-g="final"><label><b>Remover</b> a página de considerações finais</label></div>
+      <div class="item"><input type="checkbox" data-g="final"><label>Encerrar com <b>página de contato e agradecimento</b>, reforçando compromisso com qualidade, transparência e excelência</label></div>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="reset" onclick="resetAll()">Limpar tudo</button>
+    <button class="save" onclick="scrollToTop()">Salvar progresso local ✓</button>
+  </div>
+  <div class="foot">CHECKLIST · GERADO POR TM DESIGN · 2026-08-04 · IDENTIDADE VISUAL EXPLAN (OLIVE #41422F · CREAM #EBE6DD · ARCHIVO)</div>
+</div>
+
+<script>
+  var boxes=Array.prototype.slice.call(document.querySelectorAll('input[type="checkbox"]'));
+  function upd(){
+    var total=boxes.length;
+    var done=boxes.filter(function(b){return b.checked}).length;
+    var pct=total?Math.round(done/total*100):0;
+    document.getElementById('pct').textContent=pct+'%';
+    document.getElementById('bar').style.width=pct+'%';
+    document.getElementById('done').textContent=done;
+    document.getElementById('total').textContent=total;
+    // marcar linha concluida
+    boxes.forEach(function(b){
+      var it=b.closest('.item');
+      if(it){it.classList.toggle('done',b.checked);}
+    });
+    saveState();
+  }
+  function groupBoxes(g){return boxes.filter(function(b){return b.getAttribute('data-g')===g});}
+  // seletores marca tudo da seção
+  document.querySelectorAll('input[data-all]').forEach(function(all){
+    all.addEventListener('change',function(){
+      var g=this.getAttribute('data-all');
+      groupBoxes(g).forEach(function(b){b.checked=all.checked;});
+      upd();
+    });
+  });
+  // item individual também atualiza o "marcar tudo" da seção
+  boxes.forEach(function(b){
+    b.addEventListener('change',function(){
+      var g=this.getAttribute('data-g');
+      var sec=this.closest('section');
+      var secName=sec?sec.getAttribute('data-sec'):null;
+      var all=sec?sec.querySelector('input[data-all]'):null;
+      if(all){
+        var gb=groupBoxes(g);
+        var allDone=gb.every(function(x){return x.checked});
+        all.checked=allDone;
+      }
+      upd();
+    });
+  });
+  function saveState(){
+    var s={};
+    boxes.forEach(function(b,i){s[i]=b.checked;});
+    try{localStorage.setItem('tm-explan-checklist',JSON.stringify(s));}catch(e){}
+  }
+  function loadState(){
+    try{
+      var raw=localStorage.getItem('tm-explan-checklist');
+      if(!raw)return;
+      var s=JSON.parse(raw);
+      boxes.forEach(function(b,i){if(s[i]){b.checked=true;}});
+      upd();
+    }catch(e){}
+  }
+  function resetAll(){
+    if(!confirm('Apagar todo o progresso deste checklist?'))return;
+    boxes.forEach(function(b){b.checked=false;});
+    localStorage.removeItem('tm-explan-checklist');
+    upd();
+  }
+  function scrollToTop(){window.scrollTo({top:0,behavior:'smooth'});}
+  loadState();
+</script>
+</body>
+</html>

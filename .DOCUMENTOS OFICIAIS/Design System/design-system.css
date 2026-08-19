@@ -5,6 +5,26 @@
    ─ Última atualização: 11/06/2026
    ═══════════════════════════════════════════════════════════════ */
 
+/* ═══════════════════════════════════════════════════════════════
+   FONTES LOCAIS — Archivo (Google Fonts, hospedada offline)
+   ═══════════════════════════════════════════════════════════════ */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('fonts/Archivo-Variable.woff2') format('woff2'),
+       url('fonts/Archivo-Variable[wght].ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Archivo';
+  font-style: italic;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('fonts/Archivo-Italic-Variable.woff2') format('woff2'),
+       url('fonts/Archivo-Italic-Variable[wght].ttf') format('truetype');
+}
+
 :root {
   /* ── PALETA DE CORES ── */
   --olive:        #41422F;

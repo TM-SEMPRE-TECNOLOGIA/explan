@@ -1,0 +1,30 @@
+{
+  "mes_ano": "AGOSTO / 2026",
+  "data": "AGOSTO / 2026",
+  "cidade": "GOIÂNIA",
+  "uf": "GO",
+  "prazo": "45",
+  "descricao": "Trata-se de um projeto residencial de móveis planejados de alto padrão, contemplando os ambientes com marcenaria sob medida, considerando o fluxo interno, a rotina dos moradores e a integração harmoniosa entre os espaços com máxima funcionalidade e sofisticação.",
+  "ambientes": [
+    {
+      "id": "amb_0_1786932497179",
+      "nome": "Suíte Master",
+      "total": 80550
+    },
+    {
+      "id": "amb_1_1786932497179",
+      "nome": "Hall de Entrada",
+      "total": 23900
+    }
+  ],
+  "total": 104450,
+  "parcelas": 6,
+  "pagamento_etapas": [
+    "20 % NA ASSINATURA DO CONTRATO",
+    "x% APÓS A APROVAÇÃO DO CADERNO TÉCNICO",
+    "x% NO INÍCIO DA FABRICAÇÃO",
+    "x% DURANTE A EXECUÇÃO",
+    "x% NO INÍCIO DA INSTALAÇÃO",
+    "x% APÓS A ENTREGA E APROVAÇÃO FINAL"
+  ]
+}

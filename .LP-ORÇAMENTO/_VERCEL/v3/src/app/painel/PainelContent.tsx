@@ -148,6 +148,14 @@ export default function PainelContent() {
           <i data-lucide="users" style={{ width: 20, height: 20 }} />
           <span className="nav-tooltip">Clientes</span>
         </button>
+        <a href="/configuracoes" className="nav-btn" title="Personalizar Marca" onClick={() => setMenuOpen(false)}>
+          <i data-lucide="palette" style={{ width: 20, height: 20 }} />
+          <span className="nav-tooltip">Sua Marca (White-Label)</span>
+        </a>
+        <a href="/planos" className="nav-btn" title="Planos & Assinatura" onClick={() => setMenuOpen(false)} style={{ color: 'var(--green)' }}>
+          <i data-lucide="sparkles" style={{ width: 20, height: 20 }} />
+          <span className="nav-tooltip">Planos & Assinatura</span>
+        </a>
         <div className="nav-spacer" />
         <a href="/ajuda" className="nav-btn" title="Ajuda" onClick={() => setMenuOpen(false)}>
           <i data-lucide="help-circle" style={{ width: 20, height: 20 }} />

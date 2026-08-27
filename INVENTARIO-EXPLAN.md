@@ -1,37 +1,35 @@
-# 📦 Explan — Mapa do Repositório
+# 📋 INVENTÁRIO — EXPLAN SISTEMA ORÇAMENTOS
 
-> Branch: `master` | Tracked: ~752 arquivos | ✅ Sincronizado
-> Remote: `github.com/TM-SEMPRE-TECNOLOGIA/explan.git`
+**Repositório GitHub:** `TM-SEMPRE-TECNOLOGIA/explan`  
+**Data do Backup:** 18/08/2026 21:29  
+**Categoria:** SaaS & Clientes  
+**Total de Arquivos:** 1,476  
+**Tamanho Total:** 2226.31 MB  
 
-## Pastas
+---
 
-| Pasta | Descrição |
-|-------|-----------|
-| `.LP-ORÇAMENTO/` | **Orçamentos** — HTMLs, PDFs, scripts de teste, screenshots de versões |
-| `.SITE EXPLAN - ANALISE/` | Análise do site Explan |
-| `.DOCUMENTOS OFICIAIS/` | Documentos oficiais |
-| `APRESENTAÇÕES AO GRUPO/` | Apresentações ao grupo Explan |
-| `PLACAS DE SINALIZAÇÃO - MARCENARIA/` | Projeto de sinalização para marcenaria |
+## 📊 Distribuição por Extensões
+`.png`: 470, `.jpg`: 443, `.html`: 128, `.md`: 95, `.mp4`: 63, `.css`: 56, `.pdf`: 32, `.js`: 27
 
-## Arquivos Importantes (raiz)
+---
 
-| Arquivo | Descrição |
-|---------|-----------|
-| `Observações.md` | Observações gerais do projeto |
-| `emojis.txt` | Lista de emojis |
+## 📂 Estrutura de Diretórios e Arquivos Principais
 
-## `.LP-ORÇAMENTO/` — Detalhes
+- 📁 **`.DOCUMENTOS OFICIAIS/`** — 19 arquivos (16.08 MB)
+- 📁 **`.LP-ORÇAMENTO/`** — 1000 arquivos (1599.66 MB)
+- 📁 **`.SITE EXPLAN - ANALISE/`** — 9 arquivos (0.10 MB)
+- 📁 **`.agents/`** — 226 arquivos (10.38 MB)
+- 📁 **`.claude/`** — 2 arquivos (0.00 MB)
+- 📄 **`.gitignore`** (0.3 KB)
+- 📁 **`.vercel/`** — 2 arquivos (0.00 MB)
+- 📁 **`APRESENTAÇÕES AO GRUPO/`** — 7 arquivos (6.66 MB)
+- 📁 **`Clientes/`** — 8 arquivos (7.11 MB)
+- 📄 **`INVENTARIO-EXPLAN.md`** (1.5 KB)
+- 📄 **`Observações.md`** (1.0 KB)
+- 📁 **`PLACAS DE SINALIZAÇÃO - MARCENARIA/`** — 39 arquivos (2.93 MB)
+- 📁 **`Vídeos de apresentação - Clientes/`** — 159 arquivos (583.38 MB)
+- 📄 **`emojis.txt`** (1.6 KB)
+- 📄 **`skills-lock.json`** (0.2 KB)
 
-Esta é a pasta principal de trabalho. Contém:
-
-- **Orçamentos PDF**: `Orcamento_Detalhado_Manutencao_Marcenaria_Aldeia_do_Vale.pdf`, `EXPLAN O.S. - ALDEIA DO VALE (1).pdf`
-- **HTMLs de orçamento v2**: `index-v2.html`, `orcamento-bem-estar.html`, `orcamento-oliveira.html`, `painel-v2.html`, etc.
-- **Scripts**: `fix-agora.js`, `fix-emoji.js`, `fix-final.js`, `check-localstorage.mjs`, `teste-final.mjs`
-- **Screenshots de teste**: ~60 screenshots de versões desktop/mobile/tablet de cada página
-- **Contrato**: `Contrato Oficial - Explan-v2.html`
-
-## 📝 Notas
-- O repositório está sincronizado (0 ahead/0 behind)
-- Os novos arquivos de orçamento (.LP-ORÇAMENTO) estão no disco mas NÃO commitados
-
-> 📅 Última atualização: 08/07/2026
+---
+*Gerado automaticamente pelo Antigravity como parte do Backup Geral do Ecossistema TM.*

@@ -8,3 +8,28 @@ build/
 .venv/
 
 .vercel
+
+# Regras TM Adicionais de Seguranca
+.env.*
+*.env
+auth.json
+auth/
+config.yaml
+memories/
+SOUL.md
+state.db
+cron/
+gateway/
+profiles/
+.hermes/
+.next/
+out/
+.cache/
+.turbo/
+*.pyo
+.pytest_cache/
+~$*
+*.tmp
+*.log
+Thumbs.db
+desktop.ini
